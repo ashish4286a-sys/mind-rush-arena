@@ -3,264 +3,380 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindRush Arena — Host Screen</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <title>MindRush Arena — Live Quiz</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      background: radial-gradient(circle at top, #171d36 0%, #090c18 72%);
-      color: #f8fafc;
+      margin: 0;
+      padding: 18px;
       min-height: 100vh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #18203c 0%, #070b16 75%);
+      color: #f8fafc;
     }
-    .glass {
-      background: rgba(17, 24, 39, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.16);
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 16px;
+      padding: 18px;
     }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #10b981);
+      color: #020617; font-weight: 900; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .badge-ok {
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #334155; }
+    .btn-green {
+      background: #10b981;
+      border-color: #10b981;
+      color: #020617;
+      font-weight: 800;
+    }
+    .btn-green:hover { background: #34d399; }
+    .btn-indigo {
+      background: #6366f1;
+      border-color: #6366f1;
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .btn-amber {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #020617;
+      font-weight: 800;
+    }
+
+    /* Split layout: Left screen, Right side buttons */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 900px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .side-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .side-actions .btn {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    canvas#arenaCanvas {
+      width: 100%;
+      height: 430px;
+      display: block;
+      border-radius: 12px;
+      background: #050814;
+      border: 1px solid #1e293b;
+    }
+
+    /* Setup grid */
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    @media (max-width: 820px) {
+      .q-grid { grid-template-columns: 1fr; }
+    }
+    .q-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .opt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .opt-row { display: flex; align-items: center; gap: 6px; }
+
+    /* Lobby & Game */
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .lobby-grid { grid-template-columns: 1fr; }
+    }
+    .players-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .player-chip {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 18px;
+    }
+    @media (max-width: 880px) {
+      .game-grid { grid-template-columns: 1fr; }
+    }
+    .bar-box {
+      border: 1px solid #334155;
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .bar-correct {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .bar-track {
+      height: 9px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: #6366f1;
+      transition: width 0.3s ease;
+    }
+    .bar-correct .bar-fill { background: #10b981; }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="p-4 md:p-6">
-  <script>
-    const DEFAULT_FIREBASE_DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
-  </script>
-
-  <div class="max-w-7xl mx-auto space-y-5">
-    <!-- Top Header -->
-    <header class="glass rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-black text-lg">
-          MR
-        </div>
+<body>
+  <div class="wrap">
+    <!-- HEADER -->
+    <header class="card header">
+      <div class="brand">
+        <div class="logo">MR</div>
         <div>
-          <h1 id="headerTitle" class="font-bold text-lg leading-tight">MindRush Arena — Host Screen</h1>
-          <p class="text-xs text-slate-400">Continuous Animation • Auto-Saved Questions • 5s Prep + 15s Timer</p>
+          <div id="topTitle" style="font-weight:900;font-size:17px;">MindRush Arena</div>
+          <div style="font-size:12px;color:#94a3b8;">Auto-Saved Questions • Live Quiz Host</div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span id="syncStatus" class="text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-          Firebase Connected
-        </span>
-        <button id="musicToggleBtn" type="button" onclick="toggleStageMusic()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700">
-          Music: OFF
-        </button>
-        <button id="soundToggleBtn" type="button" onclick="toggleSound()" class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700">
-          SFX: ON
-        </button>
-        <button type="button" onclick="openDbModal()" class="text-xs px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40">
-          Set Firebase URL
-        </button>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+        <span class="badge-ok">Firebase Connected</span>
+        <button id="musicBtn" type="button" class="btn">Music: OFF</button>
+        <button id="sfxBtn" type="button" class="btn">SFX: ON</button>
       </div>
     </header>
 
-    <!-- VIEW 1: SETUP -->
-    <section id="setupView" class="space-y-5">
-      <div class="glass rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
-        <div class="space-y-2 flex-1 min-w-[240px]">
-          <h2 class="text-xl font-bold">Quiz Questions Setup (<span id="qCountLabel">10</span> Questions)</h2>
-          <input id="topicNameInput" type="text" oninput="updateTopicName(this.value)"
-            placeholder="Quiz Topic Name (e.g. MindRush Arena)"
-            class="w-full max-w-md px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm font-semibold" />
+    <!-- VIEW 1 (DEFAULT ON LOAD): CONTINUOUS ANIMATION + SIDE BUTTONS -->
+    <section id="viewAnim" class="split-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <strong id="animHeaderTopic" style="color:#a5b4fc;font-size:15px;">MindRush Arena</strong>
+          <span style="font-size:12px;color:#34d399;font-weight:700;">LIVE ANIMATION ACTIVE</span>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button type="button" onclick="addQuestion()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold border border-slate-700">
-            + Add Question
-          </button>
-          <button type="button" onclick="resetGKQuestions()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold border border-slate-700">
-            Reset 10 GK
-          </button>
-          <button type="button" onclick="openAnimationStage()" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-slate-950 font-extrabold text-sm">
-            Next: Animation →
-          </button>
-          <button type="button" onclick="openLobby()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
-            Next: QR Lobby →
-          </button>
-        </div>
+        <canvas id="arenaCanvas" width="900" height="430"></canvas>
       </div>
 
-      <div id="questionsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- VIEW 2: CONTINUOUS ANIMATION + SIDE CONTROLS -->
-    <section id="animView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-      <!-- Left / Main: Continuous Pure Animation Canvas (No Middle Buttons) -->
-      <div class="lg:col-span-9 glass rounded-2xl p-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between px-2 pb-3">
-          <span id="animTopicTitle" class="text-base font-extrabold text-indigo-300">MindRush Arena</span>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            Animation Running • Ready to Fight
-          </span>
-        </div>
-
-        <canvas id="arenaCanvas" width="920" height="420" class="w-full h-[360px] md:h-[420px] rounded-xl bg-slate-950 border border-slate-800"></canvas>
-      </div>
-
-      <!-- Right Side Panel: All Action Buttons on the Side -->
-      <aside class="lg:col-span-3 glass rounded-2xl p-5 flex flex-col justify-between space-y-4">
-        <div class="space-y-3">
-          <p class="text-xs uppercase tracking-wider text-amber-300 font-bold">Stage Controls</p>
-          <h3 class="text-xl font-black leading-snug">Ready to Fight!</h3>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Animation keeps running continuously until you click <strong class="text-white">Next</strong> to open the QR Lobby.
+      <aside class="card side-panel">
+        <div>
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#fbbf24;font-weight:800;">
+            Host Controls
+          </div>
+          <h2 style="margin:6px 0 8px;font-size:22px;font-weight:900;">Ready to Fight!</h2>
+          <p style="margin:0 0 14px;font-size:13px;color:#94a3b8;line-height:1.5;">
+            Animation continues automatically until you click <strong>Next</strong>.
           </p>
-          <div class="pt-2 border-t border-slate-800 text-xs text-slate-300 space-y-1">
-            <p>Questions Loaded: <strong id="animQCount" class="text-emerald-400">10</strong></p>
-            <p>Timer Flow: <strong>5s Prep → 15s Answer</strong></p>
+
+          <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:5px;">Topic Name</label>
+          <input id="topicInputSide" type="text" placeholder="Enter quiz topic..." />
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid #1e293b;font-size:12px;color:#cbd5e1;">
+            <div>Questions Ready: <strong id="sideQCount" style="color:#34d399;">10</strong></div>
+            <div style="margin-top:4px;">Timing: <strong>5s Prep + 15s Answer</strong></div>
           </div>
         </div>
 
-        <div class="space-y-2.5 pt-4 border-t border-slate-800">
-          <button type="button" onclick="openLobby()" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm text-center">
-            Next →
-          </button>
-          <button type="button" onclick="backToSetup()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs text-center">
-            ← Edit Questions
-          </button>
+        <div class="side-actions">
+          <button id="animNextBtn" type="button" class="btn btn-green">Next →</button>
+          <button id="animEditBtn" type="button" class="btn">Edit Questions</button>
         </div>
       </aside>
     </section>
 
-    <!-- VIEW 3: QR LOBBY -->
-    <section id="lobbyView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-5 glass rounded-2xl p-6 flex flex-col items-center text-center space-y-4">
-        <span class="text-xs uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">
-          Scan QR to Join on Phone
-        </span>
-
-        <div class="bg-white p-4 rounded-2xl">
-          <div id="qrcodeBox"></div>
-        </div>
-
+    <!-- VIEW 2: EDIT QUESTIONS (AUTO-SAVED) -->
+    <section id="viewSetup" class="hidden">
+      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
         <div>
-          <p class="text-xs text-slate-400 uppercase tracking-wider">Room PIN</p>
-          <p id="roomPinDisplay" class="text-4xl font-black tracking-widest text-indigo-400">------</p>
+          <h2 style="margin:0;font-size:19px;">Edit Quiz Questions (<span id="setupQCount">10</span>)</h2>
+          <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">Every edit saves automatically—reload will keep your updated questions.</p>
         </div>
-
-        <div class="w-full text-left space-y-1.5">
-          <label class="text-xs text-slate-400 block">Player Join URL</label>
-          <input id="playerBaseUrlInput" type="text" onchange="refreshQrCode()"
-            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200" />
-        </div>
-
-        <div class="w-full pt-2 flex gap-2.5">
-          <button type="button" onclick="backToSetup()" class="w-1/3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">
-            ← Edit Qs
-          </button>
-          <button type="button" onclick="startQuiz()" class="w-2/3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
-            Start Quiz ▶
-          </button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button id="backAnimBtn" type="button" class="btn">← Back to Animation</button>
+          <button id="addQBtn" type="button" class="btn">+ Add Question</button>
+          <button id="resetQBtn" type="button" class="btn">Reset 10 GK</button>
+          <button id="setupNextBtn" type="button" class="btn btn-green">Next: QR Lobby →</button>
         </div>
       </div>
 
-      <div class="lg:col-span-7 glass rounded-2xl p-6 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
-            <div>
-              <h2 class="text-xl font-bold">Joined Members</h2>
-              <p class="text-xs text-slate-400">Updates live as phones scan QR and join</p>
-            </div>
-            <div class="text-right">
-              <span id="lobbyCount" class="text-3xl font-black text-emerald-400">0</span>
-              <p class="text-xs text-slate-400">Joined</p>
-            </div>
-          </div>
+      <div id="questionsContainer" class="q-grid"></div>
+    </section>
 
-          <div id="lobbyPlayersGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-            <p class="text-sm text-slate-400 col-span-full py-8 text-center">
-              Waiting for players to scan the QR code on their phones...
-            </p>
+    <!-- VIEW 3: QR LOBBY -->
+    <section id="viewLobby" class="hidden lobby-grid">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:12px;font-weight:800;color:#a5b4fc;text-transform:uppercase;letter-spacing:1px;">
+          Scan QR to Join on Phone
+        </div>
+
+        <div style="background:#fff;padding:12px;border-radius:14px;display:inline-block;margin:14px auto;">
+          <img id="qrImg" alt="Join QR Code" width="185" height="185" style="display:block;" />
+        </div>
+
+        <div style="font-size:12px;color:#94a3b8;text-transform:uppercase;">Room PIN</div>
+        <div id="pinDisplay" style="font-size:38px;font-weight:900;letter-spacing:6px;color:#34d399;margin:4px 0 12px;">------</div>
+
+        <div style="text-align:left;margin-bottom:14px;">
+          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:4px;">Player Join Link</label>
+          <input id="playerLinkInput" type="text" readonly />
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button id="lobbyAnimBtn" type="button" class="btn" style="flex:1;">← Animation</button>
+          <button id="lobbyEditBtn" type="button" class="btn" style="flex:1;">Edit Qs</button>
+          <button id="startQuizBtn" type="button" class="btn btn-green" style="flex:1.4;">Start Quiz ▶</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;">
+          <div>
+            <h2 style="margin:0;font-size:19px;">Joined Players</h2>
+            <p style="margin:3px 0 0;font-size:12px;color:#94a3b8;">Updates live as players join from phone</p>
+          </div>
+          <div style="text-align:right;">
+            <div id="playerCount" style="font-size:30px;font-weight:900;color:#34d399;">0</div>
+            <div style="font-size:11px;color:#94a3b8;">Joined</div>
           </div>
         </div>
 
-        <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-          <span>Questions loaded: <strong id="lobbyQCount" class="text-white">10</strong></span>
-          <span>Flow: <strong>5s Get Ready</strong> → <strong>15s Answer</strong></span>
+        <div id="playersGrid" class="players-list">
+          <div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:14px;">
+            Waiting for players to scan QR or enter Room PIN...
+          </div>
         </div>
       </div>
     </section>
 
     <!-- VIEW 4: LIVE GAME -->
-    <section id="gameView" class="hidden grid-cols-1 lg:grid-cols-12 gap-5">
-      <div class="lg:col-span-8 glass rounded-2xl p-6 space-y-5">
-        <div class="flex items-center justify-between gap-3">
-          <span id="qProgressText" class="text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-slate-800 text-slate-300">
+    <section id="viewGame" class="hidden game-grid">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <span id="qProgBadge" style="font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:#1e293b;">
             Question 1 / 10
           </span>
-          <div class="flex items-center gap-3">
-            <span id="phaseBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300">
-              GET READY
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span id="phaseLabel" style="font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(245,158,11,0.18);color:#fbbf24;">
+              5s GET READY
             </span>
-            <span id="timerDisplay" class="text-3xl font-black text-white tabular-nums">5s</span>
+            <span id="timerText" style="font-size:30px;font-weight:900;">5s</span>
           </div>
         </div>
 
-        <div id="prepPanel" class="py-12 text-center space-y-3 rounded-2xl bg-slate-900/70 border border-slate-800">
-          <p class="text-sm uppercase tracking-widest text-amber-300 font-bold">Get Ready!</p>
-          <p id="prepCountdownBig" class="text-7xl font-black text-white">5</p>
-          <p class="text-sm text-slate-400">Look at your phone—options unlock in a moment</p>
+        <div id="prepBox" style="text-align:center;padding:42px 16px;background:#090e1d;border-radius:14px;border:1px solid #1e293b;">
+          <div style="font-size:13px;letter-spacing:2px;color:#fbbf24;font-weight:800;">GET READY!</div>
+          <div id="prepBigNum" style="font-size:74px;font-weight:900;margin:8px 0;">5</div>
+          <div style="font-size:13px;color:#94a3b8;">Options unlock on phones in a moment</div>
         </div>
 
-        <div id="questionPanel" class="hidden space-y-5">
-          <h2 id="activeQuestionText" class="text-2xl font-extrabold leading-snug"></h2>
-          <div id="optionBarsContainer" class="space-y-3"></div>
-          <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
-            <span id="answeredCounterText" class="text-sm text-slate-400">Answers received: 0 / 0</span>
-            <div class="flex gap-2">
-              <button id="revealNowBtn" type="button" onclick="finishQuestionRound()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm">
-                Show Results & Rank
-              </button>
-              <button id="nextQuestionBtn" type="button" onclick="nextQuestionOrFinish()" class="hidden px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
-                Next Question →
-              </button>
+        <div id="questionBox" class="hidden">
+          <h2 id="liveQText" style="margin:0 0 16px;font-size:22px;line-height:1.35;"></h2>
+          <div id="barsWrap"></div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #1e293b;">
+            <span id="ansCountLabel" style="font-size:13px;color:#94a3b8;">Answers: 0 / 0</span>
+            <div style="display:flex;gap:8px;">
+              <button id="revealBtn" type="button" class="btn btn-amber">Show Results</button>
+              <button id="nextQBtn" type="button" class="btn btn-green hidden">Next Question →</button>
             </div>
           </div>
         </div>
       </div>
 
-      <aside class="lg:col-span-4 glass rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-          <div>
-            <h3 class="font-bold text-base">Live Leaderboard</h3>
-            <p class="text-xs text-slate-400">Ranked by right answers + speed</p>
-          </div>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">
-            TOP RANKS
-          </span>
+      <aside class="card">
+        <div style="border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px;">
+          <strong style="font-size:16px;">Live Leaderboard</strong>
+          <div style="font-size:12px;color:#94a3b8;">Right answer + speed bonus</div>
         </div>
-        <div id="leaderboardList" class="space-y-2"></div>
+        <div id="boardWrap"></div>
       </aside>
     </section>
 
     <!-- VIEW 5: FINAL PODIUM -->
-    <section id="finalView" class="hidden glass rounded-2xl p-8 text-center space-y-6">
-      <h2 class="text-3xl font-black">Quiz Completed — Final Winners</h2>
-      <div id="finalPodiumList" class="max-w-xl mx-auto space-y-3 text-left"></div>
-      <button type="button" onclick="resetEntireQuiz()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-sm">
-        Create New Room
-      </button>
+    <section id="viewFinal" class="hidden card" style="text-align:center;padding:30px;">
+      <h2 style="margin:0 0 18px;font-size:28px;">Quiz Completed — Final Standings</h2>
+      <div id="finalWrap" style="max-width:520px;margin:0 auto 20px;text-align:left;"></div>
+      <button id="newMatchBtn" type="button" class="btn btn-indigo">Back to Animation Stage</button>
     </section>
   </div>
 
-  <!-- Firebase URL Modal -->
-  <div id="dbModal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
-    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
-      <h3 class="text-lg font-bold">Connect Firebase Realtime Database</h3>
-      <input id="dbUrlInput" type="text" placeholder="https://livepulse2-default-rtdb.firebaseio.com"
-        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeDbModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">Cancel</button>
-        <button type="button" onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save & Connect</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_Q_KEY = "mindrush_questions_v1";
-    const STORAGE_TOPIC_KEY = "mindrush_topic_v1";
+    const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
+    const Q_KEY = "mindrush_saved_qs_v2";
+    const TOPIC_KEY = "mindrush_topic_v2";
 
-    const GK_QUESTIONS = [
+    const DEFAULT_QS = [
       { q: "Which planet in our solar system has the most moons?", options: ["Mars", "Saturn", "Venus", "Mercury"], correct: 1 },
       { q: "What is the capital city of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], correct: 2 },
       { q: "Who wrote the Indian national song 'Vande Mataram'?", options: ["Rabindranath Tagore", "Bankim Chandra Chatterjee", "Sarojini Naidu", "Subramania Bharati"], correct: 1 },
@@ -273,510 +389,373 @@
       { q: "What is the hardest natural substance on Earth?", options: ["Gold", "Quartz", "Diamond", "Topaz"], correct: 2 }
     ];
 
-    function loadQuestions() {
+    function loadQs() {
       try {
-        const raw = localStorage.getItem(STORAGE_Q_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        const s = localStorage.getItem(Q_KEY);
+        if (s) {
+          const arr = JSON.parse(s);
+          if (Array.isArray(arr) && arr.length) return arr;
         }
-      } catch (_) {}
-      return JSON.parse(JSON.stringify(GK_QUESTIONS));
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_QS));
     }
 
-    function saveQuestions() {
-      try {
-        localStorage.setItem(STORAGE_Q_KEY, JSON.stringify(questions));
-      } catch (_) {}
+    function saveQs() {
+      try { localStorage.setItem(Q_KEY, JSON.stringify(questions)); } catch (e) {}
     }
 
-    let questions = loadQuestions();
-    let topicName = localStorage.getItem(STORAGE_TOPIC_KEY) || "MindRush Arena";
+    let questions = loadQs();
+    let topicName = localStorage.getItem(TOPIC_KEY) || "MindRush Arena";
     let roomPin = String(Math.floor(100000 + Math.random() * 900000));
-    let dbUrl = DEFAULT_FIREBASE_DB_URL || localStorage.getItem("livepulse_db_url") || "";
-    let soundEnabled = true;
+    let sfxOn = true;
     let musicOn = false;
     let musicTimer = null;
-    let animFrameId = null;
+    let animId = null;
     let players = {};
-    let currentQIndex = 0;
-    let phase = "lobby";
-    let countdownSec = 0;
-    let questionStartTime = 0;
-    let mainInterval = null;
-    let pollInterval = null;
+    let qIndex = 0;
+    let phase = "anim";
+    let secLeft = 0;
+    let qStartMs = 0;
+    let roundTimer = null;
+    let pollTimer = null;
 
     let audioCtx = null;
-    function playTone(freq = 520, duration = 0.09, type = "sine", vol = 0.04) {
-      if (!soundEnabled && !musicOn) return;
+    function beep(freq, dur, type, vol) {
+      if (!sfxOn && !musicOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.value = freq;
-        gain.gain.value = vol;
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type || "sine";
+        o.frequency.value = freq || 540;
+        g.gain.value = vol || 0.04;
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start();
+        o.stop(audioCtx.currentTime + (dur || 0.09));
+      } catch (e) {}
     }
 
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "SFX: ON" : "SFX: OFF";
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
     }
 
-    function toggleStageMusic() {
-      musicOn = !musicOn;
-      const btn = document.getElementById("musicToggleBtn");
-      clearInterval(musicTimer);
-      if (musicOn) {
-        btn.textContent = "Music: ON";
-        const notes = [293.66, 369.99, 440.0, 587.33, 440.0, 369.99];
-        let idx = 0;
-        musicTimer = setInterval(() => {
-          playTone(notes[idx % notes.length], 0.15, "triangle", 0.03);
-          idx++;
-        }, 270);
-      } else {
-        btn.textContent = "Music: OFF";
-      }
+    function showView(id) {
+      ["viewAnim", "viewSetup", "viewLobby", "viewGame", "viewFinal"].forEach(v => {
+        document.getElementById(v).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
     }
 
-    function updateTopicName(val) {
-      topicName = val.trim() || "MindRush Arena";
-      localStorage.setItem(STORAGE_TOPIC_KEY, topicName);
-      syncLabels();
+    function updateTopicUI() {
+      document.getElementById("topTitle").textContent = topicName;
+      document.getElementById("animHeaderTopic").textContent = topicName;
+      document.getElementById("topicInputSide").value = topicName;
+      document.getElementById("sideQCount").textContent = questions.length;
+      document.getElementById("setupQCount").textContent = questions.length;
     }
 
-    function syncLabels() {
-      document.getElementById("headerTitle").textContent = `${topicName} — Host Screen`;
-      document.getElementById("topicNameInput").value = topicName;
-      document.getElementById("animTopicTitle").textContent = topicName;
-      document.getElementById("animQCount").textContent = questions.length;
-      document.getElementById("qCountLabel").textContent = questions.length;
-      document.getElementById("lobbyQCount").textContent = questions.length;
-    }
-
-    const orbs = Array.from({ length: 36 }, (_, i) => ({
-      angle: (i / 36) * Math.PI * 2,
-      radius: 40 + (i % 6) * 26,
-      speed: 0.006 + (i % 5) * 0.0022,
-      size: 2.5 + (i % 4) * 1.4,
-      color: i % 2 === 0 ? "#34d399" : "#818cf8"
+    /* CONTINUOUS ANIMATION ENGINE */
+    const particles = Array.from({ length: 44 }, (_, i) => ({
+      a: (i / 44) * Math.PI * 2,
+      r: 45 + (i % 7) * 24,
+      sp: 0.007 + (i % 5) * 0.002,
+      sz: 2 + (i % 4) * 1.3,
+      col: i % 2 === 0 ? "#34d399" : "#818cf8"
     }));
+    let pulseTick = 0;
 
-    let wavePhase = 0;
-    function startContinuousAnimation() {
-      const canvas = document.getElementById("arenaCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (animFrameId) cancelAnimationFrame(animFrameId);
+    function startAnimation() {
+      const c = document.getElementById("arenaCanvas");
+      const ctx = c.getContext("2d");
+      if (animId) cancelAnimationFrame(animId);
 
-      function renderLoop() {
-        const w = canvas.width;
-        const h = canvas.height;
+      function frame() {
+        const w = c.width;
+        const h = c.height;
         const cx = w / 2;
         const cy = h / 2;
-        wavePhase += 0.035;
+        pulseTick += 0.03;
 
-        ctx.fillStyle = "rgba(9, 13, 28, 0.28)";
+        ctx.fillStyle = "rgba(5, 8, 20, 0.25)";
         ctx.fillRect(0, 0, w, h);
 
-        // Pulsing rings
-        for (let r = 1; r <= 3; r++) {
-          const rad = ((wavePhase * 28 + r * 55) % 190) + 25;
+        for (let i = 1; i <= 3; i++) {
+          const rad = ((pulseTick * 32 + i * 60) % 210) + 25;
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(99, 102, 241, ${Math.max(0.05, 0.45 - rad / 450)})`;
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = `rgba(99, 102, 241, ${Math.max(0.06, 0.48 - rad / 440)})`;
+          ctx.lineWidth = 2.2;
           ctx.stroke();
         }
 
-        // Orbiting energy nodes
-        orbs.forEach(o => {
-          o.angle += o.speed;
-          const x = cx + Math.cos(o.angle) * o.radius * 1.45;
-          const y = cy + Math.sin(o.angle * 1.3) * (o.radius * 0.68);
+        particles.forEach(p => {
+          p.a += p.sp;
+          const x = cx + Math.cos(p.a) * p.r * 1.55;
+          const y = cy + Math.sin(p.a * 1.25) * (p.r * 0.72);
           ctx.beginPath();
-          ctx.arc(x, y, o.size, 0, Math.PI * 2);
-          ctx.fillStyle = o.color;
+          ctx.arc(x, y, p.sz, 0, Math.PI * 2);
+          ctx.fillStyle = p.col;
           ctx.fill();
         });
 
-        // Animated title & Ready to Fight cue inside canvas
+        const scale = 1 + Math.sin(pulseTick * 2) * 0.03;
         ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
         ctx.textAlign = "center";
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "900 34px system-ui, sans-serif";
-        ctx.fillText("READY TO FIGHT", cx, cy - 10);
+        ctx.font = "900 38px system-ui, sans-serif";
+        ctx.fillText("READY TO FIGHT!", 0, -10);
 
         ctx.fillStyle = "#34d399";
-        ctx.font = "700 18px system-ui, sans-serif";
-        ctx.fillText(topicName, cx, cy + 28);
+        ctx.font = "800 19px system-ui, sans-serif";
+        ctx.fillText(topicName, 0, 28);
         ctx.restore();
 
-        animFrameId = requestAnimationFrame(renderLoop);
+        animId = requestAnimationFrame(frame);
       }
-
-      renderLoop();
+      frame();
     }
 
     function stopAnimation() {
-      if (animFrameId) {
-        cancelAnimationFrame(animFrameId);
-        animFrameId = null;
-      }
-      if (musicOn) toggleStageMusic();
-    }
-
-    function openDbModal() {
-      document.getElementById("dbUrlInput").value = dbUrl;
-      document.getElementById("dbModal").classList.remove("hidden");
-    }
-
-    function closeDbModal() {
-      document.getElementById("dbModal").classList.add("hidden");
-    }
-
-    function saveDbUrl() {
-      const val = document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, "");
-      if (!val.startsWith("https://") || val.includes("console.firebase.google.com")) {
-        alert("Paste a valid Realtime Database URL ending in .firebaseio.com");
-        return;
-      }
-      dbUrl = val;
-      localStorage.setItem("livepulse_db_url", dbUrl);
-      updateSyncBadge();
-      closeDbModal();
-      syncRoomState();
-    }
-
-    function updateSyncBadge() {
-      const badge = document.getElementById("syncStatus");
-      if (dbUrl && dbUrl.startsWith("https://")) {
-        badge.textContent = "Firebase Connected";
-        badge.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-      } else {
-        badge.textContent = "Firebase URL Needed";
-        badge.className = "text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+      if (animId) {
+        cancelAnimationFrame(animId);
+        animId = null;
       }
     }
 
-    function getDefaultPlayerUrl() {
-      const href = window.location.href.split("?")[0];
-      if (href.endsWith("/")) return href + "player.html";
-      if (href.endsWith("/index.html")) return href.replace(/\/index\.html$/, "/player.html");
-      return href.replace(/[^/]*$/, "player.html");
-    }
-
+    /* SETUP RENDER */
     function renderSetup() {
-      syncLabels();
-      const list = document.getElementById("questionsList");
-      list.innerHTML = "";
-
+      updateTopicUI();
+      const box = document.getElementById("questionsContainer");
+      box.innerHTML = "";
       questions.forEach((item, idx) => {
-        const card = document.createElement("div");
-        card.className = "glass rounded-xl p-4 space-y-3";
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-indigo-300">Q${idx + 1}</span>
-            <button type="button" onclick="removeQuestion(${idx})" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>
+        const div = document.createElement("div");
+        div.className = "q-card";
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="font-size:12px;color:#a5b4fc;">Q${idx + 1}</strong>
+            <button type="button" class="btn" style="padding:4px 8px;font-size:11px;color:#fca5a5;" onclick="delQ(${idx})">Remove</button>
           </div>
-          <input type="text" value="${escapeHtml(item.q)}" onchange="questions[${idx}].q = this.value; saveQuestions();"
-            placeholder="Enter question..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
-          <div class="grid grid-cols-2 gap-2">
-            ${item.options.map((opt, oIdx) => `
-              <div class="flex items-center gap-1.5">
-                <input type="radio" name="correct_${idx}" ${item.correct === oIdx ? "checked" : ""}
-                  onchange="questions[${idx}].correct = ${oIdx}; saveQuestions();" title="Mark as correct answer" />
-                <input type="text" value="${escapeHtml(opt)}" onchange="questions[${idx}].options[${oIdx}] = this.value; saveQuestions();"
-                  class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
+          <input type="text" value="${esc(item.q)}" onchange="questions[${idx}].q=this.value;saveQs();" placeholder="Question text..." />
+          <div class="opt-grid">
+            ${item.options.map((opt, oi) => `
+              <div class="opt-row">
+                <input type="radio" name="cor_${idx}" ${item.correct === oi ? "checked" : ""} onchange="questions[${idx}].correct=${oi};saveQs();" />
+                <input type="text" value="${esc(opt)}" onchange="questions[${idx}].options[${oi}]=this.value;saveQs();" />
               </div>
             `).join("")}
           </div>
-          <p class="text-[11px] text-slate-400">Radio button selects the correct answer (auto-saved).</p>
         `;
-        list.appendChild(card);
+        box.appendChild(div);
       });
     }
 
-    function addQuestion() {
-      questions.push({ q: "", options: ["Option A", "Option B", "Option C", "Option D"], correct: 0 });
-      saveQuestions();
-      renderSetup();
-    }
-
-    function removeQuestion(idx) {
-      if (questions.length <= 1) return alert("Keep at least 1 question.");
+    window.delQ = function(idx) {
+      if (questions.length <= 1) return alert("At least 1 question required.");
       questions.splice(idx, 1);
-      saveQuestions();
+      saveQs();
       renderSetup();
+    };
+
+    function getPlayerUrl() {
+      const base = window.location.href.split("?")[0];
+      if (base.endsWith("/")) return base + "player.html";
+      if (base.endsWith("/index.html")) return base.replace(/\/index\.html$/, "/player.html");
+      return base.replace(/[^/]*$/, "player.html");
     }
 
-    function resetGKQuestions() {
-      questions = JSON.parse(JSON.stringify(GK_QUESTIONS));
-      saveQuestions();
-      renderSetup();
-    }
-
-    function showSection(id) {
-      ["setupView", "animView", "lobbyView", "gameView", "finalView"].forEach(sec => {
-        const el = document.getElementById(sec);
-        el.classList.add("hidden");
-        el.classList.remove("grid");
-      });
-      const target = document.getElementById(id);
-      target.classList.remove("hidden");
-      if (id === "animView" || id === "lobbyView" || id === "gameView") {
-        target.classList.add("grid");
-      }
-    }
-
-    function openAnimationStage() {
-      syncLabels();
-      showSection("animView");
-      startContinuousAnimation();
-    }
-
-    function openLobby() {
+    function goLobby() {
       stopAnimation();
-      if (!dbUrl) {
-        openDbModal();
-        return;
-      }
       players = {};
       phase = "lobby";
-      document.getElementById("roomPinDisplay").textContent = roomPin;
-      document.getElementById("playerBaseUrlInput").value = getDefaultPlayerUrl();
-      refreshQrCode();
-      showSection("lobbyView");
-      syncRoomState();
-      startPollingPlayers();
+      const joinLink = `${getPlayerUrl()}?room=${roomPin}`;
+      document.getElementById("pinDisplay").textContent = roomPin;
+      document.getElementById("playerLinkInput").value = joinLink;
+      document.getElementById("qrImg").src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinLink)}`;
+      showView("viewLobby");
+      pushState();
+      startPolling();
     }
 
-    function backToSetup() {
+    function goAnim() {
+      clearInterval(roundTimer);
+      clearInterval(pollTimer);
+      phase = "anim";
+      updateTopicUI();
+      showView("viewAnim");
+      startAnimation();
+    }
+
+    function goSetup() {
       stopAnimation();
-      stopLoops();
+      clearInterval(roundTimer);
+      clearInterval(pollTimer);
       phase = "setup";
-      syncRoomState();
       renderSetup();
-      showSection("setupView");
-    }
-
-    function refreshQrCode() {
-      const base = document.getElementById("playerBaseUrlInput").value.trim();
-      const joinUrl = `${base}?room=${roomPin}`;
-      const box = document.getElementById("qrcodeBox");
-      box.innerHTML = "";
-      if (typeof QRCode !== "undefined") {
-        new QRCode(box, { text: joinUrl, width: 176, height: 176 });
-      } else {
-        box.innerHTML = `<p class="text-xs text-slate-900 break-all p-2">${escapeHtml(joinUrl)}</p>`;
-      }
+      showView("viewSetup");
     }
 
     function startQuiz() {
-      if (!questions.length) return alert("Add at least one question.");
-      currentQIndex = 0;
-      startPrepPhase();
+      if (!questions.length) return alert("Add at least 1 question.");
+      qIndex = 0;
+      startPrep();
     }
 
-    function startPrepPhase() {
-      clearInterval(mainInterval);
+    function startPrep() {
+      clearInterval(roundTimer);
       phase = "prep";
-      countdownSec = 5;
-      showSection("gameView");
-      document.getElementById("prepPanel").classList.remove("hidden");
-      document.getElementById("questionPanel").classList.add("hidden");
-      document.getElementById("phaseBadge").textContent = "5s GET READY";
-      document.getElementById("qProgressText").textContent = `Question ${currentQIndex + 1} / ${questions.length}`;
-      renderLeaderboard();
-      updatePrepUI();
-      syncRoomState();
+      secLeft = 5;
+      showView("viewGame");
+      document.getElementById("prepBox").classList.remove("hidden");
+      document.getElementById("questionBox").classList.add("hidden");
+      document.getElementById("phaseLabel").textContent = "5s GET READY";
+      document.getElementById("qProgBadge").textContent = `Question ${qIndex + 1} / ${questions.length}`;
+      renderBoard();
+      updatePrep();
+      pushState();
 
-      mainInterval = setInterval(() => {
-        countdownSec--;
-        playTone(600, 0.07);
-        updatePrepUI();
-        syncRoomState();
-        if (countdownSec <= 0) {
-          clearInterval(mainInterval);
-          startQuestionPhase();
+      roundTimer = setInterval(() => {
+        secLeft--;
+        beep(600, 0.07, "sine", 0.04);
+        updatePrep();
+        pushState();
+        if (secLeft <= 0) {
+          clearInterval(roundTimer);
+          startQuestion();
         }
       }, 1000);
     }
 
-    function updatePrepUI() {
-      const sec = Math.max(0, countdownSec);
-      document.getElementById("timerDisplay").textContent = `${sec}s`;
-      document.getElementById("prepCountdownBig").textContent = String(sec);
+    function updatePrep() {
+      const s = Math.max(0, secLeft);
+      document.getElementById("timerText").textContent = s + "s";
+      document.getElementById("prepBigNum").textContent = s;
     }
 
-    function startQuestionPhase() {
-      clearInterval(mainInterval);
+    function startQuestion() {
+      clearInterval(roundTimer);
       phase = "question";
-      countdownSec = 15;
-      questionStartTime = Date.now();
-      playTone(760, 0.14);
+      secLeft = 15;
+      qStartMs = Date.now();
+      beep(780, 0.13, "sine", 0.05);
 
-      document.getElementById("prepPanel").classList.add("hidden");
-      document.getElementById("questionPanel").classList.remove("hidden");
-      document.getElementById("revealNowBtn").classList.remove("hidden");
-      document.getElementById("nextQuestionBtn").classList.add("hidden");
-      document.getElementById("phaseBadge").textContent = "15s ANSWER";
+      document.getElementById("prepBox").classList.add("hidden");
+      document.getElementById("questionBox").classList.remove("hidden");
+      document.getElementById("revealBtn").classList.remove("hidden");
+      document.getElementById("nextQBtn").classList.add("hidden");
+      document.getElementById("phaseLabel").textContent = "15s ANSWER";
+      document.getElementById("liveQText").textContent = questions[qIndex].q;
 
-      const qObj = questions[currentQIndex];
-      document.getElementById("activeQuestionText").textContent = qObj.q;
       updateQuestionUI();
-      syncRoomState();
+      pushState();
 
-      mainInterval = setInterval(() => {
-        countdownSec--;
-        if (countdownSec <= 5 && countdownSec > 0) playTone(880, 0.08);
+      roundTimer = setInterval(() => {
+        secLeft--;
+        if (secLeft <= 5 && secLeft > 0) beep(880, 0.08, "sine", 0.04);
         updateQuestionUI();
-        syncRoomState();
+        pushState();
 
-        const totalPlayers = Object.keys(players).length;
-        const answeredCount = Object.values(players).filter(p => p.lastAnswerQ === currentQIndex).length;
-        if ((totalPlayers > 0 && answeredCount >= totalPlayers) || countdownSec <= 0) {
-          finishQuestionRound();
+        const total = Object.keys(players).length;
+        const done = Object.values(players).filter(p => p.lastAnswerQ === qIndex).length;
+        if ((total > 0 && done >= total) || secLeft <= 0) {
+          finishRound();
         }
       }, 1000);
     }
 
     function updateQuestionUI() {
-      const sec = Math.max(0, countdownSec);
-      document.getElementById("timerDisplay").textContent = `${sec}s`;
-
-      const qObj = questions[currentQIndex];
-      const totalPlayers = Object.keys(players).length;
+      document.getElementById("timerText").textContent = Math.max(0, secLeft) + "s";
+      const qObj = questions[qIndex];
+      const total = Object.keys(players).length;
       const counts = [0, 0, 0, 0];
-      let answeredCount = 0;
+      let answered = 0;
 
       Object.values(players).forEach(p => {
-        if (p.lastAnswerQ === currentQIndex && typeof p.lastChoice === "number") {
+        if (p.lastAnswerQ === qIndex && typeof p.lastChoice === "number") {
           counts[p.lastChoice] = (counts[p.lastChoice] || 0) + 1;
-          answeredCount++;
+          answered++;
         }
       });
 
-      document.getElementById("answeredCounterText").textContent = `Answers received: ${answeredCount} / ${totalPlayers}`;
-
-      const labels = ["A", "B", "C", "D"];
-      document.getElementById("optionBarsContainer").innerHTML = qObj.options.map((optText, idx) => {
-        const count = counts[idx];
-        const pct = answeredCount > 0 ? Math.round((count / answeredCount) * 100) : 0;
-        const isCorrect = phase === "reveal" && idx === qObj.correct;
+      document.getElementById("ansCountLabel").textContent = `Answers: ${answered} / ${total}`;
+      const letters = ["A", "B", "C", "D"];
+      document.getElementById("barsWrap").innerHTML = qObj.options.map((opt, i) => {
+        const pct = answered > 0 ? Math.round((counts[i] / answered) * 100) : 0;
+        const isCor = phase === "reveal" && i === qObj.correct;
         return `
-          <div class="rounded-xl p-3 border ${isCorrect ? "border-emerald-400 bg-emerald-500/15" : "border-slate-800 bg-slate-900/80"}">
-            <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
-              <span><strong class="text-indigo-300 mr-2">${labels[idx]}.</strong>${escapeHtml(optText)} ${isCorrect ? "✓ (Correct)" : ""}</span>
-              <span class="tabular-nums text-slate-300">${count} votes (${pct}%)</span>
+          <div class="bar-box ${isCor ? "bar-correct" : ""}">
+            <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;">
+              <span>${letters[i]}. ${esc(opt)} ${isCor ? "✓" : ""}</span>
+              <span>${counts[i]} (${pct}%)</span>
             </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-              <div class="h-full ${isCorrect ? "bg-emerald-400" : "bg-indigo-500"} transition-all duration-300" style="width:${pct}%"></div>
-            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
           </div>
         `;
       }).join("");
 
-      renderLeaderboard();
+      renderBoard();
     }
 
-    function finishQuestionRound() {
-      clearInterval(mainInterval);
+    function finishRound() {
+      clearInterval(roundTimer);
       phase = "reveal";
-      playTone(500, 0.16);
-      document.getElementById("phaseBadge").textContent = "RESULTS";
-      document.getElementById("revealNowBtn").classList.add("hidden");
-      document.getElementById("nextQuestionBtn").classList.remove("hidden");
-      document.getElementById("nextQuestionBtn").textContent =
-        currentQIndex + 1 < questions.length ? "Next Question →" : "See Final Winners";
+      beep(500, 0.16, "sine", 0.05);
+      document.getElementById("phaseLabel").textContent = "RESULTS";
+      document.getElementById("revealBtn").classList.add("hidden");
+      const nextBtn = document.getElementById("nextQBtn");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = qIndex + 1 < questions.length ? "Next Question →" : "Final Standings →";
       updateQuestionUI();
-      syncRoomState();
+      pushState();
     }
 
-    function nextQuestionOrFinish() {
-      if (currentQIndex + 1 < questions.length) {
-        currentQIndex++;
-        startPrepPhase();
-      } else {
-        phase = "finished";
-        showSection("finalView");
-        renderFinalPodium();
-        syncRoomState();
-      }
-    }
-
-    function getRankedPlayers() {
+    function rankedList() {
       return Object.entries(players)
         .map(([id, p]) => ({ id, ...p }))
         .sort((a, b) => (b.score || 0) - (a.score || 0));
     }
 
-    function renderLeaderboard() {
-      const ranked = getRankedPlayers();
-      const box = document.getElementById("leaderboardList");
-      if (!ranked.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No players yet</p>`;
+    function renderBoard() {
+      const list = rankedList();
+      const wrap = document.getElementById("boardWrap");
+      if (!list.length) {
+        wrap.innerHTML = `<div style="font-size:12px;color:#94a3b8;text-align:center;padding:16px;">No players yet</div>`;
         return;
       }
-      box.innerHTML = ranked.map((p, idx) => `
-        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
-          <div class="flex items-center gap-2.5">
-            <span class="w-6 h-6 rounded-full ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300"} text-xs font-black flex items-center justify-center">
-              ${idx + 1}
-            </span>
-            <span class="font-semibold text-sm">${escapeHtml(p.name)}</span>
-          </div>
-          <span class="font-bold text-sm text-emerald-400 tabular-nums">${p.score || 0} pts</span>
+      wrap.innerHTML = list.map((p, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:10px;background:#090e1d;border:1px solid #1e293b;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:700;">#${i + 1} ${esc(p.name)}</span>
+          <strong style="font-size:13px;color:#34d399;">${p.score || 0} pts</strong>
         </div>
       `).join("");
     }
 
-    function renderFinalPodium() {
-      const ranked = getRankedPlayers();
-      document.getElementById("finalPodiumList").innerHTML = ranked.map((p, idx) => `
-        <div class="flex items-center justify-between px-4 py-3 rounded-xl glass">
-          <div class="flex items-center gap-3">
-            <span class="text-lg font-black text-amber-300">#${idx + 1}</span>
-            <span class="font-bold">${escapeHtml(p.name)}</span>
-          </div>
-          <span class="font-black text-emerald-400">${p.score || 0} pts</span>
+    function renderFinal() {
+      const list = rankedList();
+      document.getElementById("finalWrap").innerHTML = list.map((p, i) => `
+        <div style="display:flex;justify-content:space-between;padding:12px 14px;border-radius:12px;background:#0f172a;border:1px solid #334155;margin-bottom:8px;">
+          <strong>#${i + 1} ${esc(p.name)}</strong>
+          <strong style="color:#34d399;">${p.score || 0} pts</strong>
         </div>
       `).join("");
     }
 
-    function resetEntireQuiz() {
-      stopLoops();
-      roomPin = String(Math.floor(100000 + Math.random() * 900000));
-      players = {};
-      currentQIndex = 0;
-      phase = "setup";
-      showSection("setupView");
-    }
-
-    function stopLoops() {
-      clearInterval(mainInterval);
-      clearInterval(pollInterval);
-    }
-
-    function evaluateAnswers() {
-      const qObj = questions[currentQIndex];
+    function scoreAnswers() {
+      const qObj = questions[qIndex];
       if (!qObj) return;
       Object.values(players).forEach(p => {
-        if (p.lastAnswerQ === currentQIndex && !p.scoredThisQ) {
-          p.scoredThisQ = true;
+        if (p.lastAnswerQ === qIndex && !p.scored) {
+          p.scored = true;
           if (p.lastChoice === qObj.correct) {
-            const elapsedSec = Math.min(15, Math.max(0, (p.lastAnswerAt - questionStartTime) / 1000));
-            const speedBonus = Math.round(((15 - elapsedSec) / 15) * 500);
-            const earned = 500 + speedBonus;
-            p.score = (p.score || 0) + earned;
-            p.lastEarned = earned;
+            const elapsed = Math.min(15, Math.max(0, (p.lastAnswerAt - qStartMs) / 1000));
+            const bonus = Math.round(((15 - elapsed) / 15) * 500);
+            const pts = 500 + bonus;
+            p.score = (p.score || 0) + pts;
+            p.lastEarned = pts;
             p.lastCorrect = true;
           } else {
             p.lastEarned = 0;
@@ -786,63 +765,57 @@
       });
     }
 
-    async function syncRoomState() {
-      if (!dbUrl) return;
-      const ranked = getRankedPlayers();
-      const ranksMap = {};
-      ranked.forEach((p, idx) => { ranksMap[p.id] = idx + 1; });
-
-      const qObj = questions[currentQIndex] || null;
-      const payload = {
-        pin: roomPin,
-        phase,
-        qIndex: currentQIndex,
-        totalQuestions: questions.length,
-        countdown: Math.max(0, countdownSec),
-        questionStartTime,
-        question: qObj ? { q: qObj.q, options: qObj.options, correct: phase === "reveal" ? qObj.correct : null } : null,
-        ranks: ranksMap,
-        updatedAt: Date.now()
-      };
-
+    async function pushState() {
+      const list = rankedList();
+      const ranks = {};
+      list.forEach((p, i) => { ranks[p.id] = i + 1; });
+      const qObj = questions[qIndex] || null;
       try {
-        await fetch(`${dbUrl}/rooms/${roomPin}/state.json`, {
+        await fetch(`${DB_URL}/rooms/${roomPin}/state.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            pin: roomPin,
+            phase,
+            qIndex,
+            totalQuestions: questions.length,
+            countdown: Math.max(0, secLeft),
+            question: qObj ? { q: qObj.q, options: qObj.options, correct: phase === "reveal" ? qObj.correct : null } : null,
+            ranks,
+            updatedAt: Date.now()
+          })
         });
-      } catch (_) {}
+      } catch (e) {}
     }
 
-    function startPollingPlayers() {
-      clearInterval(pollInterval);
-      pollInterval = setInterval(async () => {
-        if (!dbUrl) return;
+    function startPolling() {
+      clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
         try {
-          const res = await fetch(`${dbUrl}/rooms/${roomPin}/players.json`);
+          const res = await fetch(`${DB_URL}/rooms/${roomPin}/players.json`);
           if (!res.ok) return;
           const data = await res.json();
-          const prevCount = Object.keys(players).length;
-          const incoming = data || {};
+          const prev = Object.keys(players).length;
+          const inc = data || {};
 
-          Object.entries(incoming).forEach(([id, inc]) => {
-            const existing = players[id] || { id, name: inc.name, score: 0, lastAnswerQ: -1 };
-            existing.name = inc.name || existing.name;
-            if (typeof inc.lastAnswerQ === "number" && inc.lastAnswerQ >= 0) {
-              if (existing.lastAnswerQ !== inc.lastAnswerQ || existing.lastAnswerAt !== inc.lastAnswerAt) {
-                existing.lastAnswerQ = inc.lastAnswerQ;
-                existing.lastChoice = inc.lastChoice;
-                existing.lastAnswerAt = inc.lastAnswerAt;
-                existing.scoredThisQ = false;
+          Object.entries(inc).forEach(([id, v]) => {
+            const cur = players[id] || { id, name: v.name, score: 0, lastAnswerQ: -1 };
+            cur.name = v.name || cur.name;
+            if (typeof v.lastAnswerQ === "number" && v.lastAnswerQ >= 0) {
+              if (cur.lastAnswerQ !== v.lastAnswerQ || cur.lastAnswerAt !== v.lastAnswerAt) {
+                cur.lastAnswerQ = v.lastAnswerQ;
+                cur.lastChoice = v.lastChoice;
+                cur.lastAnswerAt = v.lastAnswerAt;
+                cur.scored = false;
               }
             }
-            players[id] = existing;
+            players[id] = cur;
           });
 
           if (phase === "question") {
-            evaluateAnswers();
+            scoreAnswers();
             for (const p of Object.values(players)) {
-              await fetch(`${dbUrl}/rooms/${roomPin}/players/${p.id}.json`, {
+              await fetch(`${DB_URL}/rooms/${roomPin}/players/${p.id}.json`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -852,38 +825,92 @@
                 })
               });
             }
-            syncRoomState();
+            pushState();
           }
 
-          const newCount = Object.keys(players).length;
-          if (newCount > prevCount) playTone(660, 0.08);
-          renderLobbyPlayers();
-          renderLeaderboard();
-        } catch (_) {}
+          const arr = Object.values(players);
+          if (arr.length > prev) beep(660, 0.08, "sine", 0.04);
+          document.getElementById("playerCount").textContent = arr.length;
+          const grid = document.getElementById("playersGrid");
+          grid.innerHTML = arr.length
+            ? arr.map(p => `<div class="player-chip">${esc(p.name)}</div>`).join("")
+            : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>`;
+          renderBoard();
+        } catch (e) {}
       }, 900);
     }
 
-    function renderLobbyPlayers() {
-      const list = Object.values(players);
-      document.getElementById("lobbyCount").textContent = list.length;
-      const grid = document.getElementById("lobbyPlayersGrid");
-      if (!list.length) {
-        grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Waiting for players to scan the QR code on their phones...</p>`;
-        return;
+    /* EVENT BINDINGS */
+    document.getElementById("topicInputSide").addEventListener("input", e => {
+      topicName = e.target.value.trim() || "MindRush Arena";
+      localStorage.setItem(TOPIC_KEY, topicName);
+      document.getElementById("topTitle").textContent = topicName;
+      document.getElementById("animHeaderTopic").textContent = topicName;
+    });
+
+    document.getElementById("musicBtn").addEventListener("click", () => {
+      musicOn = !musicOn;
+      clearInterval(musicTimer);
+      document.getElementById("musicBtn").textContent = musicOn ? "Music: ON" : "Music: OFF";
+      if (musicOn) {
+        const notes = [293.66, 369.99, 440.0, 587.33, 440.0, 369.99];
+        let step = 0;
+        musicTimer = setInterval(() => {
+          beep(notes[step % notes.length], 0.15, "triangle", 0.03);
+          step++;
+        }, 270);
       }
-      grid.innerHTML = list.map(p => `
-        <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm font-semibold truncate">
-          ${escapeHtml(p.name)}
-        </div>
-      `).join("");
-    }
+    });
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
-    }
+    document.getElementById("sfxBtn").addEventListener("click", () => {
+      sfxOn = !sfxOn;
+      document.getElementById("sfxBtn").textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
+    });
 
-    updateSyncBadge();
-    renderSetup();
+    document.getElementById("animNextBtn").addEventListener("click", goLobby);
+    document.getElementById("animEditBtn").addEventListener("click", goSetup);
+    document.getElementById("backAnimBtn").addEventListener("click", goAnim);
+    document.getElementById("setupNextBtn").addEventListener("click", goLobby);
+    document.getElementById("lobbyAnimBtn").addEventListener("click", goAnim);
+    document.getElementById("lobbyEditBtn").addEventListener("click", goSetup);
+    document.getElementById("startQuizBtn").addEventListener("click", startQuiz);
+    document.getElementById("revealBtn").addEventListener("click", finishRound);
+
+    document.getElementById("addQBtn").addEventListener("click", () => {
+      questions.push({ q: "", options: ["Option A", "Option B", "Option C", "Option D"], correct: 0 });
+      saveQs();
+      renderSetup();
+    });
+
+    document.getElementById("resetQBtn").addEventListener("click", () => {
+      questions = JSON.parse(JSON.stringify(DEFAULT_QS));
+      saveQs();
+      renderSetup();
+    });
+
+    document.getElementById("nextQBtn").addEventListener("click", () => {
+      if (qIndex + 1 < questions.length) {
+        qIndex++;
+        startPrep();
+      } else {
+        phase = "finished";
+        showView("viewFinal");
+        renderFinal();
+        pushState();
+      }
+    });
+
+    document.getElementById("newMatchBtn").addEventListener("click", () => {
+      roomPin = String(Math.floor(100000 + Math.random() * 900000));
+      players = {};
+      qIndex = 0;
+      goAnim();
+    });
+
+    /* START DIRECTLY ON ANIMATION */
+    updateTopicUI();
+    showView("viewAnim");
+    startAnimation();
   </script>
 </body>
 </html>
