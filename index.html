@@ -243,4 +243,647 @@
     </section>
   </div>
 
-  <!-- Firebase URL Modal
+  <!-- Firebase URL Modal -->
+  <div id="dbModal" class="hidden fixed inset-0 bg-black/75 flex items-center justify-center p-4 z-50">
+    <div class="glass rounded-2xl max-w-md w-full p-6 space-y-4">
+      <h3 class="text-lg font-bold">Connect Firebase Realtime Database</h3>
+      <input id="dbUrlInput" type="text" placeholder="https://livepulse2-default-rtdb.firebaseio.com"
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeDbModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-sm">Cancel</button>
+        <button type="button" onclick="saveDbUrl()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm">Save & Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_Q_KEY = "mindrush_questions_v1";
+    const STORAGE_TOPIC_KEY = "mindrush_topic_v1";
+
+    const GK_QUESTIONS = [
+      { q: "Which planet in our solar system has the most moons?", options: ["Mars", "Saturn", "Venus", "Mercury"], correct: 1 },
+      { q: "What is the capital city of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], correct: 2 },
+      { q: "Who wrote the Indian national song 'Vande Mataram'?", options: ["Rabindranath Tagore", "Bankim Chandra Chatterjee", "Sarojini Naidu", "Subramania Bharati"], correct: 1 },
+      { q: "Which gas makes up the largest percentage of Earth's atmosphere?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Argon"], correct: 2 },
+      { q: "In which year did India launch Chandrayaan-3?", options: ["2021", "2022", "2023", "2024"], correct: 2 },
+      { q: "Which is the longest river in the world?", options: ["Amazon", "Nile", "Yangtze", "Ganga"], correct: 1 },
+      { q: "What does 'HTTP' stand for on the web?", options: ["HyperText Transfer Protocol", "High Transmission Text Process", "Hyperlink Terminal Transfer Path", "Host Transfer Type Program"], correct: 0 },
+      { q: "Which metal is liquid at standard room temperature?", options: ["Iron", "Mercury", "Zinc", "Aluminum"], correct: 1 },
+      { q: "Which country hosted the 2024 Summer Olympics?", options: ["Japan", "Brazil", "France", "United States"], correct: 2 },
+      { q: "What is the hardest natural substance on Earth?", options: ["Gold", "Quartz", "Diamond", "Topaz"], correct: 2 }
+    ];
+
+    function loadQuestions() {
+      try {
+        const raw = localStorage.getItem(STORAGE_Q_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(GK_QUESTIONS));
+    }
+
+    function saveQuestions() {
+      try {
+        localStorage.setItem(STORAGE_Q_KEY, JSON.stringify(questions));
+      } catch (_) {}
+    }
+
+    let questions = loadQuestions();
+    let topicName = localStorage.getItem(STORAGE_TOPIC_KEY) || "MindRush Arena";
+    let roomPin = String(Math.floor(100000 + Math.random() * 900000));
+    let dbUrl = DEFAULT_FIREBASE_DB_URL || localStorage.getItem("livepulse_db_url") || "";
+    let soundEnabled = true;
+    let musicOn = false;
+    let musicTimer = null;
+    let animFrameId = null;
+    let players = {};
+    let currentQIndex = 0;
+    let phase = "lobby";
+    let countdownSec = 0;
+    let questionStartTime = 0;
+    let mainInterval = null;
+    let pollInterval = null;
+
+    let audioCtx = null;
+    function playTone(freq = 520, duration = 0.09, type = "sine", vol = 0.04) {
+      if (!soundEnabled && !musicOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "SFX: ON" : "SFX: OFF";
+    }
+
+    function toggleStageMusic() {
+      musicOn = !musicOn;
+      const btn = document.getElementById("musicToggleBtn");
+      clearInterval(musicTimer);
+      if (musicOn) {
+        btn.textContent = "Music: ON";
+        const notes = [293.66, 369.99, 440.0, 587.33, 440.0, 369.99];
+        let idx = 0;
+        musicTimer = setInterval(() => {
+          playTone(notes[idx % notes.length], 0.15, "triangle", 0.03);
+          idx++;
+        }, 270);
+      } else {
+        btn.textContent = "Music: OFF";
+      }
+    }
+
+    function updateTopicName(val) {
+      topicName = val.trim() || "MindRush Arena";
+      localStorage.setItem(STORAGE_TOPIC_KEY, topicName);
+      syncLabels();
+    }
+
+    function syncLabels() {
+      document.getElementById("headerTitle").textContent = `${topicName} — Host Screen`;
+      document.getElementById("topicNameInput").value = topicName;
+      document.getElementById("animTopicTitle").textContent = topicName;
+      document.getElementById("animQCount").textContent = questions.length;
+      document.getElementById("qCountLabel").textContent = questions.length;
+      document.getElementById("lobbyQCount").textContent = questions.length;
+    }
+
+    const orbs = Array.from({ length: 36 }, (_, i) => ({
+      angle: (i / 36) * Math.PI * 2,
+      radius: 40 + (i % 6) * 26,
+      speed: 0.006 + (i % 5) * 0.0022,
+      size: 2.5 + (i % 4) * 1.4,
+      color: i % 2 === 0 ? "#34d399" : "#818cf8"
+    }));
+
+    let wavePhase = 0;
+    function startContinuousAnimation() {
+      const canvas = document.getElementById("arenaCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+
+      function renderLoop() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        wavePhase += 0.035;
+
+        ctx.fillStyle = "rgba(9, 13, 28, 0.28)";
+        ctx.fillRect(0, 0, w, h);
+
+        // Pulsing rings
+        for (let r = 1; r <= 3; r++) {
+          const rad = ((wavePhase * 28 + r * 55) % 190) + 25;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(99, 102, 241, ${Math.max(0.05, 0.45 - rad / 450)})`;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Orbiting energy nodes
+        orbs.forEach(o => {
+          o.angle += o.speed;
+          const x = cx + Math.cos(o.angle) * o.radius * 1.45;
+          const y = cy + Math.sin(o.angle * 1.3) * (o.radius * 0.68);
+          ctx.beginPath();
+          ctx.arc(x, y, o.size, 0, Math.PI * 2);
+          ctx.fillStyle = o.color;
+          ctx.fill();
+        });
+
+        // Animated title & Ready to Fight cue inside canvas
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "900 34px system-ui, sans-serif";
+        ctx.fillText("READY TO FIGHT", cx, cy - 10);
+
+        ctx.fillStyle = "#34d399";
+        ctx.font = "700 18px system-ui, sans-serif";
+        ctx.fillText(topicName, cx, cy + 28);
+        ctx.restore();
+
+        animFrameId = requestAnimationFrame(renderLoop);
+      }
+
+      renderLoop();
+    }
+
+    function stopAnimation() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      if (musicOn) toggleStageMusic();
+    }
+
+    function openDbModal() {
+      document.getElementById("dbUrlInput").value = dbUrl;
+      document.getElementById("dbModal").classList.remove("hidden");
+    }
+
+    function closeDbModal() {
+      document.getElementById("dbModal").classList.add("hidden");
+    }
+
+    function saveDbUrl() {
+      const val = document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, "");
+      if (!val.startsWith("https://") || val.includes("console.firebase.google.com")) {
+        alert("Paste a valid Realtime Database URL ending in .firebaseio.com");
+        return;
+      }
+      dbUrl = val;
+      localStorage.setItem("livepulse_db_url", dbUrl);
+      updateSyncBadge();
+      closeDbModal();
+      syncRoomState();
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("syncStatus");
+      if (dbUrl && dbUrl.startsWith("https://")) {
+        badge.textContent = "Firebase Connected";
+        badge.className = "text-xs px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+      } else {
+        badge.textContent = "Firebase URL Needed";
+        badge.className = "text-xs px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30";
+      }
+    }
+
+    function getDefaultPlayerUrl() {
+      const href = window.location.href.split("?")[0];
+      if (href.endsWith("/")) return href + "player.html";
+      if (href.endsWith("/index.html")) return href.replace(/\/index\.html$/, "/player.html");
+      return href.replace(/[^/]*$/, "player.html");
+    }
+
+    function renderSetup() {
+      syncLabels();
+      const list = document.getElementById("questionsList");
+      list.innerHTML = "";
+
+      questions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "glass rounded-xl p-4 space-y-3";
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-indigo-300">Q${idx + 1}</span>
+            <button type="button" onclick="removeQuestion(${idx})" class="text-xs text-rose-400 hover:text-rose-300">Remove</button>
+          </div>
+          <input type="text" value="${escapeHtml(item.q)}" onchange="questions[${idx}].q = this.value; saveQuestions();"
+            placeholder="Enter question..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <div class="grid grid-cols-2 gap-2">
+            ${item.options.map((opt, oIdx) => `
+              <div class="flex items-center gap-1.5">
+                <input type="radio" name="correct_${idx}" ${item.correct === oIdx ? "checked" : ""}
+                  onchange="questions[${idx}].correct = ${oIdx}; saveQuestions();" title="Mark as correct answer" />
+                <input type="text" value="${escapeHtml(opt)}" onchange="questions[${idx}].options[${oIdx}] = this.value; saveQuestions();"
+                  class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs" />
+              </div>
+            `).join("")}
+          </div>
+          <p class="text-[11px] text-slate-400">Radio button selects the correct answer (auto-saved).</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function addQuestion() {
+      questions.push({ q: "", options: ["Option A", "Option B", "Option C", "Option D"], correct: 0 });
+      saveQuestions();
+      renderSetup();
+    }
+
+    function removeQuestion(idx) {
+      if (questions.length <= 1) return alert("Keep at least 1 question.");
+      questions.splice(idx, 1);
+      saveQuestions();
+      renderSetup();
+    }
+
+    function resetGKQuestions() {
+      questions = JSON.parse(JSON.stringify(GK_QUESTIONS));
+      saveQuestions();
+      renderSetup();
+    }
+
+    function showSection(id) {
+      ["setupView", "animView", "lobbyView", "gameView", "finalView"].forEach(sec => {
+        const el = document.getElementById(sec);
+        el.classList.add("hidden");
+        el.classList.remove("grid");
+      });
+      const target = document.getElementById(id);
+      target.classList.remove("hidden");
+      if (id === "animView" || id === "lobbyView" || id === "gameView") {
+        target.classList.add("grid");
+      }
+    }
+
+    function openAnimationStage() {
+      syncLabels();
+      showSection("animView");
+      startContinuousAnimation();
+    }
+
+    function openLobby() {
+      stopAnimation();
+      if (!dbUrl) {
+        openDbModal();
+        return;
+      }
+      players = {};
+      phase = "lobby";
+      document.getElementById("roomPinDisplay").textContent = roomPin;
+      document.getElementById("playerBaseUrlInput").value = getDefaultPlayerUrl();
+      refreshQrCode();
+      showSection("lobbyView");
+      syncRoomState();
+      startPollingPlayers();
+    }
+
+    function backToSetup() {
+      stopAnimation();
+      stopLoops();
+      phase = "setup";
+      syncRoomState();
+      renderSetup();
+      showSection("setupView");
+    }
+
+    function refreshQrCode() {
+      const base = document.getElementById("playerBaseUrlInput").value.trim();
+      const joinUrl = `${base}?room=${roomPin}`;
+      const box = document.getElementById("qrcodeBox");
+      box.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(box, { text: joinUrl, width: 176, height: 176 });
+      } else {
+        box.innerHTML = `<p class="text-xs text-slate-900 break-all p-2">${escapeHtml(joinUrl)}</p>`;
+      }
+    }
+
+    function startQuiz() {
+      if (!questions.length) return alert("Add at least one question.");
+      currentQIndex = 0;
+      startPrepPhase();
+    }
+
+    function startPrepPhase() {
+      clearInterval(mainInterval);
+      phase = "prep";
+      countdownSec = 5;
+      showSection("gameView");
+      document.getElementById("prepPanel").classList.remove("hidden");
+      document.getElementById("questionPanel").classList.add("hidden");
+      document.getElementById("phaseBadge").textContent = "5s GET READY";
+      document.getElementById("qProgressText").textContent = `Question ${currentQIndex + 1} / ${questions.length}`;
+      renderLeaderboard();
+      updatePrepUI();
+      syncRoomState();
+
+      mainInterval = setInterval(() => {
+        countdownSec--;
+        playTone(600, 0.07);
+        updatePrepUI();
+        syncRoomState();
+        if (countdownSec <= 0) {
+          clearInterval(mainInterval);
+          startQuestionPhase();
+        }
+      }, 1000);
+    }
+
+    function updatePrepUI() {
+      const sec = Math.max(0, countdownSec);
+      document.getElementById("timerDisplay").textContent = `${sec}s`;
+      document.getElementById("prepCountdownBig").textContent = String(sec);
+    }
+
+    function startQuestionPhase() {
+      clearInterval(mainInterval);
+      phase = "question";
+      countdownSec = 15;
+      questionStartTime = Date.now();
+      playTone(760, 0.14);
+
+      document.getElementById("prepPanel").classList.add("hidden");
+      document.getElementById("questionPanel").classList.remove("hidden");
+      document.getElementById("revealNowBtn").classList.remove("hidden");
+      document.getElementById("nextQuestionBtn").classList.add("hidden");
+      document.getElementById("phaseBadge").textContent = "15s ANSWER";
+
+      const qObj = questions[currentQIndex];
+      document.getElementById("activeQuestionText").textContent = qObj.q;
+      updateQuestionUI();
+      syncRoomState();
+
+      mainInterval = setInterval(() => {
+        countdownSec--;
+        if (countdownSec <= 5 && countdownSec > 0) playTone(880, 0.08);
+        updateQuestionUI();
+        syncRoomState();
+
+        const totalPlayers = Object.keys(players).length;
+        const answeredCount = Object.values(players).filter(p => p.lastAnswerQ === currentQIndex).length;
+        if ((totalPlayers > 0 && answeredCount >= totalPlayers) || countdownSec <= 0) {
+          finishQuestionRound();
+        }
+      }, 1000);
+    }
+
+    function updateQuestionUI() {
+      const sec = Math.max(0, countdownSec);
+      document.getElementById("timerDisplay").textContent = `${sec}s`;
+
+      const qObj = questions[currentQIndex];
+      const totalPlayers = Object.keys(players).length;
+      const counts = [0, 0, 0, 0];
+      let answeredCount = 0;
+
+      Object.values(players).forEach(p => {
+        if (p.lastAnswerQ === currentQIndex && typeof p.lastChoice === "number") {
+          counts[p.lastChoice] = (counts[p.lastChoice] || 0) + 1;
+          answeredCount++;
+        }
+      });
+
+      document.getElementById("answeredCounterText").textContent = `Answers received: ${answeredCount} / ${totalPlayers}`;
+
+      const labels = ["A", "B", "C", "D"];
+      document.getElementById("optionBarsContainer").innerHTML = qObj.options.map((optText, idx) => {
+        const count = counts[idx];
+        const pct = answeredCount > 0 ? Math.round((count / answeredCount) * 100) : 0;
+        const isCorrect = phase === "reveal" && idx === qObj.correct;
+        return `
+          <div class="rounded-xl p-3 border ${isCorrect ? "border-emerald-400 bg-emerald-500/15" : "border-slate-800 bg-slate-900/80"}">
+            <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
+              <span><strong class="text-indigo-300 mr-2">${labels[idx]}.</strong>${escapeHtml(optText)} ${isCorrect ? "✓ (Correct)" : ""}</span>
+              <span class="tabular-nums text-slate-300">${count} votes (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full ${isCorrect ? "bg-emerald-400" : "bg-indigo-500"} transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderLeaderboard();
+    }
+
+    function finishQuestionRound() {
+      clearInterval(mainInterval);
+      phase = "reveal";
+      playTone(500, 0.16);
+      document.getElementById("phaseBadge").textContent = "RESULTS";
+      document.getElementById("revealNowBtn").classList.add("hidden");
+      document.getElementById("nextQuestionBtn").classList.remove("hidden");
+      document.getElementById("nextQuestionBtn").textContent =
+        currentQIndex + 1 < questions.length ? "Next Question →" : "See Final Winners";
+      updateQuestionUI();
+      syncRoomState();
+    }
+
+    function nextQuestionOrFinish() {
+      if (currentQIndex + 1 < questions.length) {
+        currentQIndex++;
+        startPrepPhase();
+      } else {
+        phase = "finished";
+        showSection("finalView");
+        renderFinalPodium();
+        syncRoomState();
+      }
+    }
+
+    function getRankedPlayers() {
+      return Object.entries(players)
+        .map(([id, p]) => ({ id, ...p }))
+        .sort((a, b) => (b.score || 0) - (a.score || 0));
+    }
+
+    function renderLeaderboard() {
+      const ranked = getRankedPlayers();
+      const box = document.getElementById("leaderboardList");
+      if (!ranked.length) {
+        box.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No players yet</p>`;
+        return;
+      }
+      box.innerHTML = ranked.map((p, idx) => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full ${idx === 0 ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300"} text-xs font-black flex items-center justify-center">
+              ${idx + 1}
+            </span>
+            <span class="font-semibold text-sm">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-bold text-sm text-emerald-400 tabular-nums">${p.score || 0} pts</span>
+        </div>
+      `).join("");
+    }
+
+    function renderFinalPodium() {
+      const ranked = getRankedPlayers();
+      document.getElementById("finalPodiumList").innerHTML = ranked.map((p, idx) => `
+        <div class="flex items-center justify-between px-4 py-3 rounded-xl glass">
+          <div class="flex items-center gap-3">
+            <span class="text-lg font-black text-amber-300">#${idx + 1}</span>
+            <span class="font-bold">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-black text-emerald-400">${p.score || 0} pts</span>
+        </div>
+      `).join("");
+    }
+
+    function resetEntireQuiz() {
+      stopLoops();
+      roomPin = String(Math.floor(100000 + Math.random() * 900000));
+      players = {};
+      currentQIndex = 0;
+      phase = "setup";
+      showSection("setupView");
+    }
+
+    function stopLoops() {
+      clearInterval(mainInterval);
+      clearInterval(pollInterval);
+    }
+
+    function evaluateAnswers() {
+      const qObj = questions[currentQIndex];
+      if (!qObj) return;
+      Object.values(players).forEach(p => {
+        if (p.lastAnswerQ === currentQIndex && !p.scoredThisQ) {
+          p.scoredThisQ = true;
+          if (p.lastChoice === qObj.correct) {
+            const elapsedSec = Math.min(15, Math.max(0, (p.lastAnswerAt - questionStartTime) / 1000));
+            const speedBonus = Math.round(((15 - elapsedSec) / 15) * 500);
+            const earned = 500 + speedBonus;
+            p.score = (p.score || 0) + earned;
+            p.lastEarned = earned;
+            p.lastCorrect = true;
+          } else {
+            p.lastEarned = 0;
+            p.lastCorrect = false;
+          }
+        }
+      });
+    }
+
+    async function syncRoomState() {
+      if (!dbUrl) return;
+      const ranked = getRankedPlayers();
+      const ranksMap = {};
+      ranked.forEach((p, idx) => { ranksMap[p.id] = idx + 1; });
+
+      const qObj = questions[currentQIndex] || null;
+      const payload = {
+        pin: roomPin,
+        phase,
+        qIndex: currentQIndex,
+        totalQuestions: questions.length,
+        countdown: Math.max(0, countdownSec),
+        questionStartTime,
+        question: qObj ? { q: qObj.q, options: qObj.options, correct: phase === "reveal" ? qObj.correct : null } : null,
+        ranks: ranksMap,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await fetch(`${dbUrl}/rooms/${roomPin}/state.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+    function startPollingPlayers() {
+      clearInterval(pollInterval);
+      pollInterval = setInterval(async () => {
+        if (!dbUrl) return;
+        try {
+          const res = await fetch(`${dbUrl}/rooms/${roomPin}/players.json`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const prevCount = Object.keys(players).length;
+          const incoming = data || {};
+
+          Object.entries(incoming).forEach(([id, inc]) => {
+            const existing = players[id] || { id, name: inc.name, score: 0, lastAnswerQ: -1 };
+            existing.name = inc.name || existing.name;
+            if (typeof inc.lastAnswerQ === "number" && inc.lastAnswerQ >= 0) {
+              if (existing.lastAnswerQ !== inc.lastAnswerQ || existing.lastAnswerAt !== inc.lastAnswerAt) {
+                existing.lastAnswerQ = inc.lastAnswerQ;
+                existing.lastChoice = inc.lastChoice;
+                existing.lastAnswerAt = inc.lastAnswerAt;
+                existing.scoredThisQ = false;
+              }
+            }
+            players[id] = existing;
+          });
+
+          if (phase === "question") {
+            evaluateAnswers();
+            for (const p of Object.values(players)) {
+              await fetch(`${dbUrl}/rooms/${roomPin}/players/${p.id}.json`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  score: p.score || 0,
+                  lastEarned: p.lastEarned || 0,
+                  lastCorrect: !!p.lastCorrect
+                })
+              });
+            }
+            syncRoomState();
+          }
+
+          const newCount = Object.keys(players).length;
+          if (newCount > prevCount) playTone(660, 0.08);
+          renderLobbyPlayers();
+          renderLeaderboard();
+        } catch (_) {}
+      }, 900);
+    }
+
+    function renderLobbyPlayers() {
+      const list = Object.values(players);
+      document.getElementById("lobbyCount").textContent = list.length;
+      const grid = document.getElementById("lobbyPlayersGrid");
+      if (!list.length) {
+        grid.innerHTML = `<p class="text-sm text-slate-400 col-span-full py-8 text-center">Waiting for players to scan the QR code on their phones...</p>`;
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-sm font-semibold truncate">
+          ${escapeHtml(p.name)}
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
+    }
+
+    updateSyncBadge();
+    renderSetup();
+  </script>
+</body>
+</html>
