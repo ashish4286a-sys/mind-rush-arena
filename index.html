@@ -19,7 +19,7 @@
     }
     .wrap { max-width: 1260px; margin: 0 auto; }
     .card {
-      background: rgba(15, 23, 48, 0.9);
+      background: rgba(15, 23, 48, 0.92);
       border: 1px solid rgba(129, 140, 248, 0.28);
       border-radius: 18px;
       padding: 18px;
@@ -53,9 +53,8 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .btn:hover { background: #23335c; transform: translateY(-1px); }
+    .btn:hover { background: #23335c; }
     .btn-cyan {
       background: linear-gradient(135deg, #22d3ee, #38bdf8);
       border-color: #22d3ee;
@@ -80,7 +79,6 @@
       color: #1a1102;
       font-weight: 900;
     }
-
     .split-grid {
       display: grid;
       grid-template-columns: 1fr 300px;
@@ -108,7 +106,6 @@
       font-size: 14px;
       text-align: center;
     }
-
     canvas#arenaCanvas {
       width: 100%;
       height: 440px;
@@ -117,7 +114,6 @@
       background: #050816;
       border: 1px solid rgba(56, 189, 248, 0.28);
     }
-
     .q-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -149,7 +145,6 @@
       margin-top: 10px;
     }
     .opt-row { display: flex; align-items: center; gap: 6px; }
-
     .lobby-grid {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -174,7 +169,6 @@
       text-align: center;
       color: #e0f2fe;
     }
-
     .game-grid {
       display: grid;
       grid-template-columns: 1fr 340px;
@@ -221,12 +215,24 @@
       border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.12);
     }
+    .err-banner {
+      display: none;
+      background: #3b0d18;
+      border: 1px solid #fb7185;
+      color: #fecdd3;
+      padding: 10px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- TOP BAR -->
+    <div id="jsErrBanner" class="err-banner"></div>
+
     <header class="card header">
       <div class="brand">
         <div class="logo">MR</div>
@@ -244,7 +250,6 @@
       </div>
     </header>
 
-    <!-- VIEW 1 (ON LOAD): CONTINUOUS ANIMATION + SIDE BUTTONS -->
     <section id="viewAnim" class="split-grid">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -270,19 +275,18 @@
           <div style="margin-top:14px;padding-top:12px;border-top:1px solid #23335c;font-size:12px;color:#e2e8f0;">
             <div>Questions Ready: <strong id="sideQCount" style="color:#34d399;">10</strong></div>
             <div style="margin-top:5px;">Scoring: <strong>Up to 1,000 pts / Q</strong></div>
-            <div style="margin-top:4px;">Flow: <strong>5s Prep → 15s Answer → Reveal</strong></div>
+            <div style="margin-top:4px;">Flow: <strong>5s Prep -> 15s Answer -> Reveal</strong></div>
           </div>
         </div>
 
         <div class="side-actions">
-          <button id="animNextBtn" type="button" class="btn btn-emerald">Next →</button>
+          <button id="animNextBtn" type="button" class="btn btn-emerald">Next -></button>
           <button id="animEditBtn" type="button" class="btn btn-violet">Edit Questions</button>
           <button id="animLobbyBtn" type="button" class="btn btn-cyan">Open QR Lobby</button>
         </div>
       </aside>
     </section>
 
-    <!-- VIEW 2: QUESTION EDITOR (AUTO-SAVED IN LOCALSTORAGE) -->
     <section id="viewSetup" class="hidden split-grid">
       <div>
         <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
@@ -295,7 +299,6 @@
             <button id="resetQBtn" type="button" class="btn">Reset 10 GK</button>
           </div>
         </div>
-
         <div id="questionsContainer" class="q-grid"></div>
       </div>
 
@@ -311,13 +314,12 @@
         </div>
 
         <div class="side-actions">
-          <button id="setupNextBtn" type="button" class="btn btn-emerald">Next: QR Lobby →</button>
-          <button id="backAnimBtn" type="button" class="btn btn-cyan">← Back to Animation</button>
+          <button id="setupNextBtn" type="button" class="btn btn-emerald">Next: QR Lobby -></button>
+          <button id="backAnimBtn" type="button" class="btn btn-cyan"><- Back to Animation</button>
         </div>
       </aside>
     </section>
 
-    <!-- VIEW 3: QR LOBBY -->
     <section id="viewLobby" class="hidden lobby-grid">
       <div class="card" style="text-align:center;">
         <div style="font-size:12px;font-weight:900;color:#22d3ee;text-transform:uppercase;letter-spacing:1px;">
@@ -326,452 +328,3 @@
 
         <div style="background:#ffffff;padding:12px;border-radius:14px;display:inline-block;margin:14px auto;">
           <img id="qrImg" alt="Join QR Code" width="190" height="190" style="display:block;" />
-        </div>
-
-        <div style="font-size:12px;color:#93c5fd;text-transform:uppercase;">Room PIN</div>
-        <div id="pinDisplay" style="font-size:40px;font-weight:900;letter-spacing:6px;color:#34d399;margin:4px 0 12px;">------</div>
-
-        <div style="text-align:left;margin-bottom:14px;">
-          <label style="display:block;font-size:11px;color:#93c5fd;margin-bottom:4px;">Player Join URL</label>
-          <input id="playerLinkInput" type="text" readonly />
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:8px;">
-          <button id="startQuizBtn" type="button" class="btn btn-emerald" style="padding:12px;">Start Quiz ▶</button>
-          <div style="display:flex;gap:8px;">
-            <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;">← Animation</button>
-            <button id="lobbyEditBtn" type="button" class="btn btn-violet" style="flex:1;">Edit Qs</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #23335c;padding-bottom:12px;">
-          <div>
-            <h2 style="margin:0;font-size:20px;color:#67e8f9;">Joined Players</h2>
-            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join (best up to 50 players)</p>
-          </div>
-          <div style="text-align:right;">
-            <div id="playerCount" style="font-size:32px;font-weight:900;color:#34d399;">0</div>
-            <div style="font-size:11px;color:#93c5fd;">Joined</div>
-          </div>
-        </div>
-
-        <div id="playersGrid" class="players-list">
-          <div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">
-            Waiting for players to scan QR or enter Room PIN...
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 4: LIVE GAME -->
-    <section id="viewGame" class="hidden game-grid">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <span id="qProgBadge" style="font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:#17223f;color:#67e8f9;">
-            Question 1 / 10
-          </span>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span id="phaseLabel" style="font-size:12px;font-weight:900;padding:6px 12px;border-radius:999px;background:rgba(245,158,11,0.2);color:#fbbf24;">
-              5s GET READY
-            </span>
-            <span id="timerText" style="font-size:32px;font-weight:900;color:#22d3ee;">5s</span>
-          </div>
-        </div>
-
-        <div id="prepBox" style="text-align:center;padding:44px 16px;background:#060b1c;border-radius:14px;border:1px solid #23335c;">
-          <div style="font-size:13px;letter-spacing:2px;color:#fbbf24;font-weight:900;">GET READY!</div>
-          <div id="prepBigNum" style="font-size:76px;font-weight:900;color:#22d3ee;margin:8px 0;">5</div>
-          <div style="font-size:13px;color:#cbd5e1;">Options unlock on phones in a moment</div>
-        </div>
-
-        <div id="questionBox" class="hidden">
-          <h2 id="liveQText" style="margin:0 0 16px;font-size:22px;line-height:1.35;color:#f8fafc;"></h2>
-          <div id="barsWrap"></div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #23335c;">
-            <span id="ansCountLabel" style="font-size:13px;color:#93c5fd;font-weight:700;">Answers: 0 / 0</span>
-            <div style="display:flex;gap:8px;">
-              <button id="revealBtn" type="button" class="btn btn-amber">Show Results Now</button>
-              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question →</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <aside class="card">
-        <div style="border-bottom:1px solid #23335c;padding-bottom:10px;margin-bottom:12px;">
-          <strong style="font-size:16px;color:#c084fc;">Live Scoreboard</strong>
-          <div style="font-size:12px;color:#cbd5e1;">Synced to all player phones</div>
-        </div>
-        <div id="boardWrap"></div>
-      </aside>
-    </section>
-
-    <!-- VIEW 5: FINAL PODIUM -->
-    <section id="viewFinal" class="hidden card" style="text-align:center;padding:32px;">
-      <h2 style="margin:0 0 18px;font-size:28px;color:#34d399;">Quiz Completed — Final Scoreboard</h2>
-      <div id="finalWrap" style="max-width:560px;margin:0 auto 20px;text-align:left;"></div>
-      <button id="newMatchBtn" type="button" class="btn btn-cyan">Back to Animation Stage</button>
-    </section>
-  </div>
-
-  <script>
-    const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
-    const Q_KEY = "mindrush_saved_qs_v4";
-    const TOPIC_KEY = "mindrush_topic_v4";
-
-    const DEFAULT_QS = [
-      { q: "Which planet in our solar system has the most moons?", options: ["Mars", "Saturn", "Venus", "Mercury"], correct: 1 },
-      { q: "What is the capital city of Australia?", options: ["Sydney", "Melbourne", "Canberra", "Perth"], correct: 2 },
-      { q: "Who wrote the Indian national song 'Vande Mataram'?", options: ["Rabindranath Tagore", "Bankim Chandra Chatterjee", "Sarojini Naidu", "Subramania Bharati"], correct: 1 },
-      { q: "Which gas makes up the largest percentage of Earth's atmosphere?", options: ["Oxygen", "Carbon Dioxide", "Nitrogen", "Argon"], correct: 2 },
-      { q: "In which year did India launch Chandrayaan-3?", options: ["2021", "2022", "2023", "2024"], correct: 2 },
-      { q: "Which is the longest river in the world?", options: ["Amazon", "Nile", "Yangtze", "Ganga"], correct: 1 },
-      { q: "What does 'HTTP' stand for on the web?", options: ["HyperText Transfer Protocol", "High Transmission Text Process", "Hyperlink Terminal Transfer Path", "Host Transfer Type Program"], correct: 0 },
-      { q: "Which metal is liquid at standard room temperature?", options: ["Iron", "Mercury", "Zinc", "Aluminum"], correct: 1 },
-      { q: "Which country hosted the 2024 Summer Olympics?", options: ["Japan", "Brazil", "France", "United States"], correct: 2 },
-      { q: "What is the hardest natural substance on Earth?", options: ["Gold", "Quartz", "Diamond", "Topaz"], correct: 2 }
-    ];
-
-    function loadQs() {
-      try {
-        const s = localStorage.getItem(Q_KEY);
-        if (s) {
-          const arr = JSON.parse(s);
-          if (Array.isArray(arr) && arr.length) return arr;
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_QS));
-    }
-
-    function saveQs() {
-      try { localStorage.setItem(Q_KEY, JSON.stringify(questions)); } catch (e) {}
-    }
-
-    let questions = loadQs();
-    let topicName = localStorage.getItem(TOPIC_KEY) || "MindRush Arena";
-    let roomPin = String(Math.floor(100000 + Math.random() * 900000));
-    let animId = null;
-    let players = {};
-    let qIndex = 0;
-    let phase = "anim";
-    let secLeft = 0;
-    let qStartMs = 0;
-    let roundTimer = null;
-    let pollTimer = null;
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
-    }
-
-    function showView(id) {
-      ["viewAnim", "viewSetup", "viewLobby", "viewGame", "viewFinal"].forEach(v => {
-        document.getElementById(v).classList.add("hidden");
-      });
-      document.getElementById(id).classList.remove("hidden");
-    }
-
-    function updateTopicUI() {
-      document.getElementById("topTitle").textContent = topicName;
-      document.getElementById("animHeaderTopic").textContent = topicName;
-      document.getElementById("topicInputSide").value = topicName;
-      document.getElementById("sideQCount").textContent = questions.length;
-      document.getElementById("setupQCount").textContent = questions.length;
-    }
-
-    /* CONTINUOUS VIBRANT ANIMATION */
-    const particles = Array.from({ length: 54 }, (_, i) => ({
-      a: (i / 54) * Math.PI * 2,
-      r: 42 + (i % 8) * 23,
-      sp: 0.008 + (i % 5) * 0.0022,
-      sz: 2.5 + (i % 4) * 1.4,
-      col: i % 3 === 0 ? "#22d3ee" : (i % 3 === 1 ? "#c084fc" : "#34d399")
-    }));
-    let pulseTick = 0;
-
-    function startAnimation() {
-      const c = document.getElementById("arenaCanvas");
-      const ctx = c.getContext("2d");
-      if (animId) cancelAnimationFrame(animId);
-
-      function frame() {
-        const w = c.width;
-        const h = c.height;
-        const cx = w / 2;
-        const cy = h / 2;
-        pulseTick += 0.035;
-
-        ctx.fillStyle = "rgba(5, 8, 22, 0.24)";
-        ctx.fillRect(0, 0, w, h);
-
-        for (let i = 1; i <= 4; i++) {
-          const rad = ((pulseTick * 34 + i * 52) % 215) + 22;
-          ctx.beginPath();
-          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = i % 2 === 0
-            ? `rgba(34, 211, 238, ${Math.max(0.06, 0.45 - rad / 440)})`
-            : `rgba(192, 132, 252, ${Math.max(0.06, 0.45 - rad / 440)})`;
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
-        }
-
-        particles.forEach(p => {
-          p.a += p.sp;
-          const x = cx + Math.cos(p.a) * p.r * 1.62;
-          const y = cy + Math.sin(p.a * 1.25) * (p.r * 0.75);
-          ctx.beginPath();
-          ctx.arc(x, y, p.sz, 0, Math.PI * 2);
-          ctx.fillStyle = p.col;
-          ctx.fill();
-        });
-
-        const scale = 1 + Math.sin(pulseTick * 2.2) * 0.035;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(scale, scale);
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "900 40px system-ui, sans-serif";
-        ctx.fillText("READY TO FIGHT!", 0, -10);
-
-        ctx.fillStyle = "#22d3ee";
-        ctx.font = "800 20px system-ui, sans-serif";
-        ctx.fillText(topicName, 0, 30);
-        ctx.restore();
-
-        animId = requestAnimationFrame(frame);
-      }
-      frame();
-    }
-
-    function stopAnimation() {
-      if (animId) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
-    }
-
-    function renderSetup() {
-      updateTopicUI();
-      const box = document.getElementById("questionsContainer");
-      box.innerHTML = "";
-      questions.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "q-card";
-        div.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:12px;color:#22d3ee;">Q${idx + 1}</strong>
-            <button type="button" class="btn" style="padding:4px 9px;font-size:11px;color:#fda4af;" onclick="delQ(${idx})">Remove</button>
-          </div>
-          <input type="text" value="${esc(item.q)}" onchange="questions[${idx}].q=this.value;saveQs();" placeholder="Question text..." />
-          <div class="opt-grid">
-            ${item.options.map((opt, oi) => `
-              <div class="opt-row">
-                <input type="radio" name="cor_${idx}" ${item.correct === oi ? "checked" : ""} onchange="questions[${idx}].correct=${oi};saveQs();" />
-                <input type="text" value="${esc(opt)}" onchange="questions[${idx}].options[${oi}]=this.value;saveQs();" />
-              </div>
-            `).join("")}
-          </div>
-        `;
-        box.appendChild(div);
-      });
-    }
-
-    window.delQ = function(idx) {
-      if (questions.length <= 1) return alert("At least 1 question required.");
-      questions.splice(idx, 1);
-      saveQs();
-      renderSetup();
-    };
-
-    function getPlayerUrl() {
-      const base = window.location.href.split("?")[0];
-      if (base.endsWith("/")) return base + "player.html";
-      if (base.endsWith("/index.html")) return base.replace(/\/index\.html$/, "/player.html");
-      return base.replace(/[^/]*$/, "player.html");
-    }
-
-    function goLobby() {
-      stopAnimation();
-      players = {};
-      phase = "lobby";
-      const joinLink = `${getPlayerUrl()}?room=${roomPin}`;
-      document.getElementById("pinDisplay").textContent = roomPin;
-      document.getElementById("playerLinkInput").value = joinLink;
-      document.getElementById("qrImg").src =
-        `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinLink)}`;
-      showView("viewLobby");
-      pushState();
-      startPolling();
-    }
-
-    function goAnim() {
-      clearInterval(roundTimer);
-      clearInterval(pollTimer);
-      phase = "anim";
-      updateTopicUI();
-      showView("viewAnim");
-      startAnimation();
-    }
-
-    function goSetup() {
-      stopAnimation();
-      clearInterval(roundTimer);
-      clearInterval(pollTimer);
-      phase = "setup";
-      renderSetup();
-      showView("viewSetup");
-    }
-
-    function startQuiz() {
-      if (!questions.length) return alert("Add at least 1 question.");
-      qIndex = 0;
-      startPrep();
-    }
-
-    function startPrep() {
-      clearInterval(roundTimer);
-      phase = "prep";
-      secLeft = 5;
-      showView("viewGame");
-      document.getElementById("prepBox").classList.remove("hidden");
-      document.getElementById("questionBox").classList.add("hidden");
-      document.getElementById("phaseLabel").textContent = "5s GET READY";
-      document.getElementById("qProgBadge").textContent = `Question ${qIndex + 1} / ${questions.length}`;
-      renderBoard();
-      updatePrep();
-      pushState();
-
-      roundTimer = setInterval(() => {
-        secLeft--;
-        updatePrep();
-        pushState();
-        if (secLeft <= 0) {
-          clearInterval(roundTimer);
-          startQuestion();
-        }
-      }, 1000);
-    }
-
-    function updatePrep() {
-      const s = Math.max(0, secLeft);
-      document.getElementById("timerText").textContent = s + "s";
-      document.getElementById("prepBigNum").textContent = s;
-    }
-
-    function startQuestion() {
-      clearInterval(roundTimer);
-      phase = "question";
-      secLeft = 15;
-      qStartMs = Date.now();
-
-      document.getElementById("prepBox").classList.add("hidden");
-      document.getElementById("questionBox").classList.remove("hidden");
-      document.getElementById("revealBtn").classList.remove("hidden");
-      document.getElementById("nextQBtn").classList.add("hidden");
-      document.getElementById("phaseLabel").textContent = "15s ANSWER";
-      document.getElementById("liveQText").textContent = questions[qIndex].q;
-
-      updateQuestionUI();
-      pushState();
-
-      roundTimer = setInterval(() => {
-        secLeft--;
-        updateQuestionUI();
-        pushState();
-        if (secLeft <= 0) {
-          finishRound();
-        }
-      }, 1000);
-    }
-
-    function updateQuestionUI() {
-      document.getElementById("timerText").textContent = Math.max(0, secLeft) + "s";
-      const qObj = questions[qIndex];
-      const total = Object.keys(players).length;
-      const counts = [0, 0, 0, 0];
-      let answered = 0;
-
-      Object.values(players).forEach(p => {
-        if (p.lastAnswerQ === qIndex && typeof p.lastChoice === "number") {
-          counts[p.lastChoice] = (counts[p.lastChoice] || 0) + 1;
-          answered++;
-        }
-      });
-
-      document.getElementById("ansCountLabel").textContent = `Answers: ${answered} / ${total}`;
-      const letters = ["A", "B", "C", "D"];
-      document.getElementById("barsWrap").innerHTML = qObj.options.map((opt, i) => {
-        const pct = answered > 0 ? Math.round((counts[i] / answered) * 100) : 0;
-        const isCor = phase === "reveal" && i === qObj.correct;
-        return `
-          <div class="bar-box ${isCor ? "bar-correct" : ""}">
-            <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;">
-              <span>${letters[i]}. ${esc(opt)} ${isCor ? "✓ (Correct)" : ""}</span>
-              <span>${counts[i]} (${pct}%)</span>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
-
-      renderBoard();
-    }
-
-    function finishRound() {
-      clearInterval(roundTimer);
-      secLeft = 0;
-      phase = "reveal";
-      document.getElementById("phaseLabel").textContent = "TIME UP — RESULTS";
-      document.getElementById("revealBtn").classList.add("hidden");
-      const nextBtn = document.getElementById("nextQBtn");
-      nextBtn.classList.remove("hidden");
-      nextBtn.textContent = qIndex + 1 < questions.length ? "Next Question →" : "Final Standings →";
-      updateQuestionUI();
-      pushState();
-    }
-
-    function rankedList() {
-      return Object.entries(players)
-        .map(([id, p]) => ({ id, ...p }))
-        .sort((a, b) => (b.score || 0) - (a.score || 0));
-    }
-
-    function renderBoard() {
-      const list = rankedList();
-      const wrap = document.getElementById("boardWrap");
-      if (!list.length) {
-        wrap.innerHTML = `<div style="font-size:12px;color:#94a3b8;text-align:center;padding:16px;">No players yet</div>`;
-        return;
-      }
-      wrap.innerHTML = list.map((p, i) => `
-        <div class="leader-row ${i === 0 ? "leader-top1" : ""}">
-          <div>
-            <strong style="font-size:13px;color:${i === 0 ? "#fbbf24" : "#f8fafc"};">#${i + 1} ${esc(p.name)}</strong>
-            <div style="font-size:11px;color:#94a3b8;">${p.lastAnswerQ === qIndex ? "Answered" : "Waiting"}</div>
-          </div>
-          <strong style="font-size:14px;color:#34d399;">${p.score || 0} pts</strong>
-        </div>
-      `).join("");
-    }
-
-    function renderFinal() {
-      const list = rankedList();
-      document.getElementById("finalWrap").innerHTML = list.map((p, i) => `
-        <div class="leader-row ${i === 0 ? "leader-top1" : ""}">
-          <strong style="font-size:15px;">#${i + 1} ${esc(p.name)}</strong>
-          <strong style="font-size:15px;color:#34d399;">${p.score || 0} pts</strong>
-        </div>
-      `).join("");
-    }
-
-    function scoreAnswers() {
-      const qObj = questions[qIndex];
-      if (!qObj) return;
-      Object.values(players).forEach(p => {
-        if (p.lastAnswerQ === qIndex && !p.scored) {
-          p.scored = true;
-          if (p.lastChoice === qObj.correct) {
-            const elapsed = Math.min(15, Math.max(0, (p.lastAnswerAt - qStartMs) / 10
