@@ -120,7 +120,6 @@
       </span>
     </div>
 
-    <!-- JOIN -->
     <div id="viewJoin">
       <h2 style="margin:0 0 6px;font-size:21px;color:#f8fafc;">Join Live Quiz</h2>
       <p class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
@@ -129,24 +128,21 @@
       <label>Your Name</label>
       <input id="nameInput" type="text" placeholder="Apna naam likho" />
       <div id="errMsg" class="err"></div>
-      <button id="joinBtn" class="main-btn" type="button">Join Game →</button>
+      <button id="joinBtn" class="main-btn" type="button">Join Game -></button>
     </div>
 
-    <!-- WAITING -->
     <div id="viewWait" class="center" style="display:none;">
       <div class="ok">CONNECTED TO ARENA</div>
       <h2 id="waitName" style="margin:8px 0;color:#22d3ee;"></h2>
       <p class="muted">Host ke Start Quiz karne ka intezar karo...</p>
     </div>
 
-    <!-- 5s PREP -->
     <div id="viewPrep" class="center" style="display:none;">
       <div style="color:#fbbf24;font-weight:900;font-size:13px;letter-spacing:1.5px;">GET READY!</div>
       <div id="prepSec" class="big">5</div>
       <div id="prepQInfo" class="muted">Question 1</div>
     </div>
 
-    <!-- 15s QUESTION -->
     <div id="viewQuestion" style="display:none;">
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
         <span id="qNumLabel" class="muted">Question 1</span>
@@ -159,7 +155,6 @@
       </div>
     </div>
 
-    <!-- RESULT + EVERYONE'S LIVE SCORES -->
     <div id="viewResult" class="center" style="display:none;">
       <div id="resVerdict" class="right">RESULT</div>
       <p id="resPoints" class="muted" style="margin:6px 0 0;font-weight:700;"></p>
@@ -195,16 +190,18 @@
     if (urlPin) document.getElementById("pinInput").value = urlPin.trim();
 
     function showOnly(id) {
-      ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(v => {
+      ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(function(v) {
         document.getElementById(v).style.display = (v === id) ? "block" : "none";
       });
     }
 
     function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
+      return String(s || "").replace(/[&<>"']/g, function(c) {
+        return ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" })[c];
+      });
     }
 
-    document.getElementById("joinBtn").addEventListener("click", async () => {
+    document.getElementById("joinBtn").addEventListener("click", async function() {
       const errEl = document.getElementById("errMsg");
       errEl.textContent = "";
       roomPin = document.getElementById("pinInput").value.trim();
@@ -216,14 +213,14 @@
       }
 
       try {
-        const res = await fetch(`${DB_URL}/rooms/${roomPin}/state.json`);
+        const res = await fetch(DB_URL + "/rooms/" + roomPin + "/state.json");
         const st = await res.json();
         if (!st) {
           errEl.textContent = "Room nahi mila. Host screen par QR Lobby open karo.";
           return;
         }
 
-        await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, {
+        await fetch(DB_URL + "/rooms/" + roomPin + "/players/" + playerId + ".json", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ name: playerName, score: 0, lastAnswerQ: -1, joinedAt: Date.now() })
@@ -237,51 +234,51 @@
       }
     });
 
-    async function pickOption(idx, qIdx) {
+    window.pickOption = async function(idx, qIdx) {
       if (answeredQ === qIdx) return;
       answeredQ = qIdx;
       pickedChoice = idx;
       document.getElementById("lockMsg").style.display = "block";
-      document.querySelectorAll(".opt-btn").forEach((b, bi) => {
+      document.querySelectorAll(".opt-btn").forEach(function(b, bi) {
         b.disabled = true;
         if (bi === idx) b.classList.add("selected");
       });
       try {
-        await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, {
+        await fetch(DB_URL + "/rooms/" + roomPin + "/players/" + playerId + ".json", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lastAnswerQ: qIdx, lastChoice: idx, lastAnswerAt: Date.now() })
         });
       } catch (e) {}
-    }
+    };
 
     function renderPhoneBoard(list) {
       const wrap = document.getElementById("phoneBoardWrap");
       if (!Array.isArray(list) || !list.length) {
-        wrap.innerHTML = `<div class="muted">Scores updating...</div>`;
+        wrap.innerHTML = '<div class="muted">Scores updating...</div>';
         return;
       }
-      wrap.innerHTML = list.map(row => `
-        <div class="mini-row">
-          <span><strong>#${row.rank}</strong> ${esc(row.name)}</span>
-          <strong style="color:#34d399;">${row.score} pts</strong>
-        </div>
-      `).join("");
+      wrap.innerHTML = list.map(function(row) {
+        return '<div class="mini-row">' +
+          '<span><strong>#' + row.rank + '</strong> ' + esc(row.name) + '</span>' +
+          '<strong style="color:#34d399;">' + row.score + ' pts</strong>' +
+        '</div>';
+      }).join("");
     }
 
     function startLoop() {
       if (timer) clearInterval(timer);
-      timer = setInterval(async () => {
+      timer = setInterval(async function() {
         try {
           const [sRes, pRes] = await Promise.all([
-            fetch(`${DB_URL}/rooms/${roomPin}/state.json`),
-            fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`)
+            fetch(DB_URL + "/rooms/" + roomPin + "/state.json"),
+            fetch(DB_URL + "/rooms/" + roomPin + "/players/" + playerId + ".json")
           ]);
           const st = await sRes.json();
           const me = await pRes.json();
           if (!st) return;
 
-          const rank = (st.ranks && st.ranks[playerId]) ? `#${st.ranks[playerId]}` : "#—";
+          const rank = (st.ranks && st.ranks[playerId]) ? ("#" + st.ranks[playerId]) : "#—";
           const score = (me && typeof me.score === "number") ? me.score : 0;
 
           document.getElementById("rankVal").textContent = rank;
@@ -294,12 +291,12 @@
           } else if (st.phase === "prep") {
             showOnly("viewPrep");
             document.getElementById("prepSec").textContent = st.countdown ?? 5;
-            document.getElementById("prepQInfo").textContent = `Question ${(st.qIndex || 0) + 1} of ${st.totalQuestions || 10}`;
+            document.getElementById("prepQInfo").textContent = "Question " + ((st.qIndex || 0) + 1) + " of " + (st.totalQuestions || 10);
           } else if (st.phase === "question" && st.question) {
             showOnly("viewQuestion");
             currentOptions = st.question.options || [];
-            document.getElementById("qNumLabel").textContent = `Question ${(st.qIndex || 0) + 1} / ${st.totalQuestions || 10}`;
-            document.getElementById("qSec").textContent = `${st.countdown ?? 15}s`;
+            document.getElementById("qNumLabel").textContent = "Question " + ((st.qIndex || 0) + 1) + " / " + (st.totalQuestions || 10);
+            document.getElementById("qSec").textContent = (st.countdown ?? 15) + "s";
             document.getElementById("qText").textContent = st.question.q;
 
             if (renderedQ !== st.qIndex) {
@@ -308,15 +305,17 @@
               pickedChoice = null;
               document.getElementById("lockMsg").style.display = "none";
               const letters = ["A", "B", "C", "D"];
-              document.getElementById("optsWrap").innerHTML = currentOptions.map((opt, i) =>
-                `<button type="button" class="opt-btn" onclick="pickOption(${i}, ${st.qIndex})">${letters[i]}. ${esc(opt)}</button>`
-              ).join("");
+              document.getElementById("optsWrap").innerHTML = currentOptions.map(function(opt, i) {
+                return '<button type="button" class="opt-btn" onclick="pickOption(' + i + ', ' + st.qIndex + ')">' +
+                  letters[i] + ". " + esc(opt) +
+                '</button>';
+              }).join("");
             }
           } else if (st.phase === "reveal" || st.phase === "finished") {
             showOnly("viewResult");
             const letters = ["A", "B", "C", "D"];
             const pickedText = (typeof pickedChoice === "number" && currentOptions[pickedChoice])
-              ? `${letters[pickedChoice]}. ${currentOptions[pickedChoice]}`
+              ? (letters[pickedChoice] + ". " + currentOptions[pickedChoice])
               : "Not Answered";
             const correctText = (st.question && st.question.correctAnswer) || "Revealed on Host Screen";
 
@@ -328,7 +327,7 @@
             if (st.phase === "finished") {
               verdictEl.className = "right";
               verdictEl.textContent = "QUIZ COMPLETED!";
-              document.getElementById("resPoints").textContent = `Final Score: ${score} pts`;
+              document.getElementById("resPoints").textContent = "Final Score: " + score + " pts";
             } else if (me && me.lastAnswerQ === st.qIndex) {
               if (me.lastCorrect) {
                 verdictEl.className = "right";
@@ -337,7 +336,7 @@
                 verdictEl.className = "wrong";
                 verdictEl.textContent = "WRONG ANSWER";
               }
-              document.getElementById("resPoints").textContent = `+${me.lastEarned || 0} points this round`;
+              document.getElementById("resPoints").textContent = "+" + (me.lastEarned || 0) + " points this round";
             } else {
               verdictEl.className = "wrong";
               verdictEl.textContent = "TIME UP";
