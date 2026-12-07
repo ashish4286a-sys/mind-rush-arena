@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MindRush Arena — Live Quiz</title>
+  <title>MindRush Arena — Live Quiz Host</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -11,15 +11,19 @@
       padding: 18px;
       min-height: 100vh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #18203c 0%, #070b16 75%);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(168, 85, 247, 0.22), transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(34, 211, 238, 0.18), transparent 40%),
+        linear-gradient(180deg, #060a17 0%, #0c1329 65%, #060a17 100%);
       color: #f8fafc;
     }
-    .wrap { max-width: 1240px; margin: 0 auto; }
+    .wrap { max-width: 1260px; margin: 0 auto; }
     .card {
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      border-radius: 16px;
+      background: rgba(15, 23, 48, 0.88);
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      border-radius: 18px;
       padding: 18px;
+      box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.8);
     }
     .header {
       display: flex;
@@ -31,54 +35,61 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .logo {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #6366f1, #10b981);
-      color: #020617; font-weight: 900; font-size: 16px;
+      width: 44px; height: 44px; border-radius: 13px;
+      background: linear-gradient(135deg, #22d3ee, #a855f7);
+      color: #040711; font-weight: 900; font-size: 16px;
       display: flex; align-items: center; justify-content: center;
     }
-    .badge-ok {
-      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+    .pill-live {
+      font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.45);
     }
     .btn {
-      border: 1px solid #334155;
-      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #17223f;
       color: #f8fafc;
-      padding: 9px 14px;
-      border-radius: 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .btn:hover { background: #334155; }
-    .btn-green {
-      background: #10b981;
+    .btn:hover { background: #23335c; transform: translateY(-1px); }
+    .btn-cyan {
+      background: linear-gradient(135deg, #22d3ee, #38bdf8);
+      border-color: #22d3ee;
+      color: #04101c;
+      font-weight: 900;
+    }
+    .btn-cyan:hover { filter: brightness(1.08); }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #22d3ee);
       border-color: #10b981;
-      color: #020617;
-      font-weight: 800;
+      color: #03130d;
+      font-weight: 900;
     }
-    .btn-green:hover { background: #34d399; }
-    .btn-indigo {
-      background: #6366f1;
-      border-color: #6366f1;
+    .btn-emerald:hover { filter: brightness(1.08); }
+    .btn-violet {
+      background: linear-gradient(135deg, #a855f7, #6366f1);
+      border-color: #a855f7;
       color: #ffffff;
       font-weight: 800;
     }
     .btn-amber {
-      background: #f59e0b;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
       border-color: #f59e0b;
-      color: #020617;
-      font-weight: 800;
+      color: #1a1102;
+      font-weight: 900;
     }
 
-    /* Split layout: Left screen, Right side buttons */
     .split-grid {
       display: grid;
-      grid-template-columns: 1fr 290px;
+      grid-template-columns: 1fr 300px;
       gap: 18px;
       align-items: stretch;
     }
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .split-grid { grid-template-columns: 1fr; }
     }
     .side-panel {
@@ -86,6 +97,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 16px;
+      border-color: rgba(34, 211, 238, 0.35);
     }
     .side-actions {
       display: flex;
@@ -101,14 +113,13 @@
 
     canvas#arenaCanvas {
       width: 100%;
-      height: 430px;
+      height: 440px;
       display: block;
-      border-radius: 12px;
-      background: #050814;
-      border: 1px solid #1e293b;
+      border-radius: 14px;
+      background: #050816;
+      border: 1px solid rgba(56, 189, 248, 0.28);
     }
 
-    /* Setup grid */
     .q-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -119,17 +130,17 @@
       .q-grid { grid-template-columns: 1fr; }
     }
     .q-card {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #1e293b;
+      background: rgba(13, 21, 44, 0.94);
+      border: 1px solid rgba(129, 140, 248, 0.25);
       border-radius: 14px;
       padding: 14px;
     }
     input[type="text"] {
       width: 100%;
       padding: 9px 11px;
-      border-radius: 9px;
-      border: 1px solid #334155;
-      background: #020617;
+      border-radius: 10px;
+      border: 1px solid #3b4b75;
+      background: #050917;
       color: #f8fafc;
       font-size: 13px;
     }
@@ -141,7 +152,6 @@
     }
     .opt-row { display: flex; align-items: center; gap: 6px; }
 
-    /* Lobby & Game */
     .lobby-grid {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -157,14 +167,16 @@
       margin-top: 14px;
     }
     .player-chip {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 11px;
       padding: 10px 12px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       text-align: center;
+      color: #e0f2fe;
     }
+
     .game-grid {
       display: grid;
       grid-template-columns: 1fr 320px;
@@ -174,26 +186,26 @@
       .game-grid { grid-template-columns: 1fr; }
     }
     .bar-box {
-      border: 1px solid #334155;
-      background: #0f172a;
+      border: 1px solid #2e3f69;
+      background: #091024;
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
     }
     .bar-correct {
       border-color: #10b981;
-      background: rgba(16, 185, 129, 0.14);
+      background: rgba(16, 185, 129, 0.18);
     }
     .bar-track {
-      height: 9px;
-      background: #1e293b;
+      height: 10px;
+      background: #17223f;
       border-radius: 999px;
       overflow: hidden;
       margin-top: 7px;
     }
     .bar-fill {
       height: 100%;
-      background: #6366f1;
+      background: linear-gradient(90deg, #22d3ee, #a855f7);
       transition: width 0.3s ease;
     }
     .bar-correct .bar-fill { background: #10b981; }
@@ -202,117 +214,138 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- HEADER -->
+    <!-- TOP BAR -->
     <header class="card header">
       <div class="brand">
         <div class="logo">MR</div>
         <div>
-          <div id="topTitle" style="font-weight:900;font-size:17px;">MindRush Arena</div>
-          <div style="font-size:12px;color:#94a3b8;">Auto-Saved Questions • Live Quiz Host</div>
+          <div id="topTitle" style="font-weight:900;font-size:18px;color:#67e8f9;">MindRush Arena</div>
+          <div style="font-size:12px;color:#93c5fd;">Auto-Saved Questions • Live Quiz Host • Recommended up to 50 Players</div>
         </div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-        <span class="badge-ok">Firebase Connected</span>
-        <button id="musicBtn" type="button" class="btn">Music: OFF</button>
-        <button id="sfxBtn" type="button" class="btn">SFX: ON</button>
+        <span class="pill-live">Firebase Connected</span>
+        <button id="topAnimBtn" type="button" class="btn">Animation</button>
+        <button id="topEditBtn" type="button" class="btn btn-violet">Edit Questions</button>
+        <button id="topLobbyBtn" type="button" class="btn btn-cyan">QR Lobby</button>
       </div>
     </header>
 
-    <!-- VIEW 1 (DEFAULT ON LOAD): CONTINUOUS ANIMATION + SIDE BUTTONS -->
+    <!-- VIEW 1 (ON LOAD): CONTINUOUS ANIMATION + SIDE BUTTONS -->
     <section id="viewAnim" class="split-grid">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <strong id="animHeaderTopic" style="color:#a5b4fc;font-size:15px;">MindRush Arena</strong>
-          <span style="font-size:12px;color:#34d399;font-weight:700;">LIVE ANIMATION ACTIVE</span>
+          <strong id="animHeaderTopic" style="color:#c084fc;font-size:16px;">MindRush Arena</strong>
+          <span style="font-size:12px;color:#22d3ee;font-weight:800;">CONTINUOUS ANIMATION ACTIVE</span>
         </div>
-        <canvas id="arenaCanvas" width="900" height="430"></canvas>
+        <canvas id="arenaCanvas" width="920" height="440"></canvas>
       </div>
 
       <aside class="card side-panel">
         <div>
-          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#fbbf24;font-weight:800;">
-            Host Controls
+          <div style="font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#fbbf24;font-weight:900;">
+            Arena Stage Controls
           </div>
-          <h2 style="margin:6px 0 8px;font-size:22px;font-weight:900;">Ready to Fight!</h2>
-          <p style="margin:0 0 14px;font-size:13px;color:#94a3b8;line-height:1.5;">
-            Animation continues automatically until you click <strong>Next</strong>.
+          <h2 style="margin:6px 0 8px;font-size:23px;font-weight:900;color:#f8fafc;">Ready to Fight!</h2>
+          <p style="margin:0 0 14px;font-size:13px;color:#cbd5e1;line-height:1.5;">
+            Animation runs continuously until you click <strong>Next</strong>.
           </p>
 
-          <label style="display:block;font-size:12px;color:#94a3b8;margin-bottom:5px;">Topic Name</label>
-          <input id="topicInputSide" type="text" placeholder="Enter quiz topic..." />
+          <label style="display:block;font-size:12px;color:#67e8f9;font-weight:700;margin-bottom:5px;">Quiz Topic Name</label>
+          <input id="topicInputSide" type="text" placeholder="Enter topic name..." />
 
-          <div style="margin-top:14px;padding-top:12px;border-top:1px solid #1e293b;font-size:12px;color:#cbd5e1;">
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid #23335c;font-size:12px;color:#e2e8f0;">
             <div>Questions Ready: <strong id="sideQCount" style="color:#34d399;">10</strong></div>
-            <div style="margin-top:4px;">Timing: <strong>5s Prep + 15s Answer</strong></div>
+            <div style="margin-top:5px;">Flow: <strong>5s Prep → 15s Answer → Reveal</strong></div>
           </div>
         </div>
 
         <div class="side-actions">
-          <button id="animNextBtn" type="button" class="btn btn-green">Next →</button>
-          <button id="animEditBtn" type="button" class="btn">Edit Questions</button>
+          <button id="animNextBtn" type="button" class="btn btn-emerald">Next →</button>
+          <button id="animEditBtn" type="button" class="btn btn-violet">Edit Questions</button>
+          <button id="animLobbyBtn" type="button" class="btn btn-cyan">Open QR Lobby</button>
         </div>
       </aside>
     </section>
 
-    <!-- VIEW 2: EDIT QUESTIONS (AUTO-SAVED) -->
-    <section id="viewSetup" class="hidden">
-      <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
-        <div>
-          <h2 style="margin:0;font-size:19px;">Edit Quiz Questions (<span id="setupQCount">10</span>)</h2>
-          <p style="margin:4px 0 0;font-size:12px;color:#94a3b8;">Every edit saves automatically—reload will keep your updated questions.</p>
+    <!-- VIEW 2: QUESTION EDITOR (AUTO-SAVED IN LOCALSTORAGE) -->
+    <section id="viewSetup" class="hidden split-grid">
+      <div>
+        <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <h2 style="margin:0;font-size:20px;color:#67e8f9;">Quiz Questions Setup (<span id="setupQCount">10</span>)</h2>
+            <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">Auto-saved on every edit—page reload will keep your changes.</p>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button id="addQBtn" type="button" class="btn btn-violet">+ Add Question</button>
+            <button id="resetQBtn" type="button" class="btn">Reset 10 GK</button>
+          </div>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
-          <button id="backAnimBtn" type="button" class="btn">← Back to Animation</button>
-          <button id="addQBtn" type="button" class="btn">+ Add Question</button>
-          <button id="resetQBtn" type="button" class="btn">Reset 10 GK</button>
-          <button id="setupNextBtn" type="button" class="btn btn-green">Next: QR Lobby →</button>
-        </div>
+
+        <div id="questionsContainer" class="q-grid"></div>
       </div>
 
-      <div id="questionsContainer" class="q-grid"></div>
+      <aside class="card side-panel">
+        <div>
+          <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#34d399;font-weight:900;">
+            Step Navigation
+          </div>
+          <h3 style="margin:8px 0;font-size:20px;font-weight:900;">Questions Ready?</h3>
+          <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.5;">
+            Use separate buttons on the side to go back to Animation or move to QR Lobby.
+          </p>
+        </div>
+
+        <div class="side-actions">
+          <button id="setupNextBtn" type="button" class="btn btn-emerald">Next: QR Lobby →</button>
+          <button id="backAnimBtn" type="button" class="btn btn-cyan">← Back to Animation</button>
+        </div>
+      </aside>
     </section>
 
     <!-- VIEW 3: QR LOBBY -->
     <section id="viewLobby" class="hidden lobby-grid">
       <div class="card" style="text-align:center;">
-        <div style="font-size:12px;font-weight:800;color:#a5b4fc;text-transform:uppercase;letter-spacing:1px;">
+        <div style="font-size:12px;font-weight:900;color:#22d3ee;text-transform:uppercase;letter-spacing:1px;">
           Scan QR to Join on Phone
         </div>
 
-        <div style="background:#fff;padding:12px;border-radius:14px;display:inline-block;margin:14px auto;">
-          <img id="qrImg" alt="Join QR Code" width="185" height="185" style="display:block;" />
+        <div style="background:#ffffff;padding:12px;border-radius:14px;display:inline-block;margin:14px auto;">
+          <img id="qrImg" alt="Join QR Code" width="190" height="190" style="display:block;" />
         </div>
 
-        <div style="font-size:12px;color:#94a3b8;text-transform:uppercase;">Room PIN</div>
-        <div id="pinDisplay" style="font-size:38px;font-weight:900;letter-spacing:6px;color:#34d399;margin:4px 0 12px;">------</div>
+        <div style="font-size:12px;color:#93c5fd;text-transform:uppercase;">Room PIN</div>
+        <div id="pinDisplay" style="font-size:40px;font-weight:900;letter-spacing:6px;color:#34d399;margin:4px 0 12px;">------</div>
 
         <div style="text-align:left;margin-bottom:14px;">
-          <label style="display:block;font-size:11px;color:#94a3b8;margin-bottom:4px;">Player Join Link</label>
+          <label style="display:block;font-size:11px;color:#93c5fd;margin-bottom:4px;">Player Join URL</label>
           <input id="playerLinkInput" type="text" readonly />
         </div>
 
-        <div style="display:flex;gap:8px;">
-          <button id="lobbyAnimBtn" type="button" class="btn" style="flex:1;">← Animation</button>
-          <button id="lobbyEditBtn" type="button" class="btn" style="flex:1;">Edit Qs</button>
-          <button id="startQuizBtn" type="button" class="btn btn-green" style="flex:1.4;">Start Quiz ▶</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button id="startQuizBtn" type="button" class="btn btn-emerald" style="padding:12px;">Start Quiz ▶</button>
+          <div style="display:flex;gap:8px;">
+            <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;">← Animation</button>
+            <button id="lobbyEditBtn" type="button" class="btn btn-violet" style="flex:1;">Edit Qs</button>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #23335c;padding-bottom:12px;">
           <div>
-            <h2 style="margin:0;font-size:19px;">Joined Players</h2>
-            <p style="margin:3px 0 0;font-size:12px;color:#94a3b8;">Updates live as players join from phone</p>
+            <h2 style="margin:0;font-size:20px;color:#67e8f9;">Joined Players</h2>
+            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join (best up to 50 players)</p>
           </div>
           <div style="text-align:right;">
-            <div id="playerCount" style="font-size:30px;font-weight:900;color:#34d399;">0</div>
-            <div style="font-size:11px;color:#94a3b8;">Joined</div>
+            <div id="playerCount" style="font-size:32px;font-weight:900;color:#34d399;">0</div>
+            <div style="font-size:11px;color:#93c5fd;">Joined</div>
           </div>
         </div>
 
         <div id="playersGrid" class="players-list">
-          <div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:14px;">
+          <div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">
             Waiting for players to scan QR or enter Room PIN...
           </div>
         </div>
@@ -323,58 +356,58 @@
     <section id="viewGame" class="hidden game-grid">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <span id="qProgBadge" style="font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:#1e293b;">
+          <span id="qProgBadge" style="font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:#17223f;color:#67e8f9;">
             Question 1 / 10
           </span>
           <div style="display:flex;align-items:center;gap:12px;">
-            <span id="phaseLabel" style="font-size:12px;font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(245,158,11,0.18);color:#fbbf24;">
+            <span id="phaseLabel" style="font-size:12px;font-weight:900;padding:6px 12px;border-radius:999px;background:rgba(245,158,11,0.2);color:#fbbf24;">
               5s GET READY
             </span>
-            <span id="timerText" style="font-size:30px;font-weight:900;">5s</span>
+            <span id="timerText" style="font-size:32px;font-weight:900;color:#22d3ee;">5s</span>
           </div>
         </div>
 
-        <div id="prepBox" style="text-align:center;padding:42px 16px;background:#090e1d;border-radius:14px;border:1px solid #1e293b;">
-          <div style="font-size:13px;letter-spacing:2px;color:#fbbf24;font-weight:800;">GET READY!</div>
-          <div id="prepBigNum" style="font-size:74px;font-weight:900;margin:8px 0;">5</div>
-          <div style="font-size:13px;color:#94a3b8;">Options unlock on phones in a moment</div>
+        <div id="prepBox" style="text-align:center;padding:44px 16px;background:#060b1c;border-radius:14px;border:1px solid #23335c;">
+          <div style="font-size:13px;letter-spacing:2px;color:#fbbf24;font-weight:900;">GET READY!</div>
+          <div id="prepBigNum" style="font-size:76px;font-weight:900;color:#22d3ee;margin:8px 0;">5</div>
+          <div style="font-size:13px;color:#cbd5e1;">Options unlock on phones in a moment</div>
         </div>
 
         <div id="questionBox" class="hidden">
-          <h2 id="liveQText" style="margin:0 0 16px;font-size:22px;line-height:1.35;"></h2>
+          <h2 id="liveQText" style="margin:0 0 16px;font-size:22px;line-height:1.35;color:#f8fafc;"></h2>
           <div id="barsWrap"></div>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #1e293b;">
-            <span id="ansCountLabel" style="font-size:13px;color:#94a3b8;">Answers: 0 / 0</span>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #23335c;">
+            <span id="ansCountLabel" style="font-size:13px;color:#93c5fd;font-weight:700;">Answers: 0 / 0</span>
             <div style="display:flex;gap:8px;">
-              <button id="revealBtn" type="button" class="btn btn-amber">Show Results</button>
-              <button id="nextQBtn" type="button" class="btn btn-green hidden">Next Question →</button>
+              <button id="revealBtn" type="button" class="btn btn-amber">Show Results Now</button>
+              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question →</button>
             </div>
           </div>
         </div>
       </div>
 
       <aside class="card">
-        <div style="border-bottom:1px solid #1e293b;padding-bottom:10px;margin-bottom:12px;">
-          <strong style="font-size:16px;">Live Leaderboard</strong>
-          <div style="font-size:12px;color:#94a3b8;">Right answer + speed bonus</div>
+        <div style="border-bottom:1px solid #23335c;padding-bottom:10px;margin-bottom:12px;">
+          <strong style="font-size:16px;color:#c084fc;">Live Leaderboard</strong>
+          <div style="font-size:12px;color:#cbd5e1;">Right answer + speed bonus</div>
         </div>
         <div id="boardWrap"></div>
       </aside>
     </section>
 
     <!-- VIEW 5: FINAL PODIUM -->
-    <section id="viewFinal" class="hidden card" style="text-align:center;padding:30px;">
-      <h2 style="margin:0 0 18px;font-size:28px;">Quiz Completed — Final Standings</h2>
+    <section id="viewFinal" class="hidden card" style="text-align:center;padding:32px;">
+      <h2 style="margin:0 0 18px;font-size:28px;color:#34d399;">Quiz Completed — Final Standings</h2>
       <div id="finalWrap" style="max-width:520px;margin:0 auto 20px;text-align:left;"></div>
-      <button id="newMatchBtn" type="button" class="btn btn-indigo">Back to Animation Stage</button>
+      <button id="newMatchBtn" type="button" class="btn btn-cyan">Back to Animation Stage</button>
     </section>
   </div>
 
   <script>
     const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
-    const Q_KEY = "mindrush_saved_qs_v2";
-    const TOPIC_KEY = "mindrush_topic_v2";
+    const Q_KEY = "mindrush_saved_qs_v3";
+    const TOPIC_KEY = "mindrush_topic_v3";
 
     const DEFAULT_QS = [
       { q: "Which planet in our solar system has the most moons?", options: ["Mars", "Saturn", "Venus", "Mercury"], correct: 1 },
@@ -407,9 +440,6 @@
     let questions = loadQs();
     let topicName = localStorage.getItem(TOPIC_KEY) || "MindRush Arena";
     let roomPin = String(Math.floor(100000 + Math.random() * 900000));
-    let sfxOn = true;
-    let musicOn = false;
-    let musicTimer = null;
     let animId = null;
     let players = {};
     let qIndex = 0;
@@ -418,24 +448,6 @@
     let qStartMs = 0;
     let roundTimer = null;
     let pollTimer = null;
-
-    let audioCtx = null;
-    function beep(freq, dur, type, vol) {
-      if (!sfxOn && !musicOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = type || "sine";
-        o.frequency.value = freq || 540;
-        g.gain.value = vol || 0.04;
-        o.connect(g);
-        g.connect(audioCtx.destination);
-        o.start();
-        o.stop(audioCtx.currentTime + (dur || 0.09));
-      } catch (e) {}
-    }
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[c]));
@@ -456,13 +468,13 @@
       document.getElementById("setupQCount").textContent = questions.length;
     }
 
-    /* CONTINUOUS ANIMATION ENGINE */
-    const particles = Array.from({ length: 44 }, (_, i) => ({
-      a: (i / 44) * Math.PI * 2,
-      r: 45 + (i % 7) * 24,
-      sp: 0.007 + (i % 5) * 0.002,
-      sz: 2 + (i % 4) * 1.3,
-      col: i % 2 === 0 ? "#34d399" : "#818cf8"
+    /* CONTINUOUS VIBRANT ANIMATION */
+    const particles = Array.from({ length: 52 }, (_, i) => ({
+      a: (i / 52) * Math.PI * 2,
+      r: 42 + (i % 8) * 23,
+      sp: 0.008 + (i % 5) * 0.0022,
+      sz: 2.5 + (i % 4) * 1.4,
+      col: i % 3 === 0 ? "#22d3ee" : (i % 3 === 1 ? "#c084fc" : "#34d399")
     }));
     let pulseTick = 0;
 
@@ -476,42 +488,44 @@
         const h = c.height;
         const cx = w / 2;
         const cy = h / 2;
-        pulseTick += 0.03;
+        pulseTick += 0.035;
 
-        ctx.fillStyle = "rgba(5, 8, 20, 0.25)";
+        ctx.fillStyle = "rgba(5, 8, 22, 0.24)";
         ctx.fillRect(0, 0, w, h);
 
-        for (let i = 1; i <= 3; i++) {
-          const rad = ((pulseTick * 32 + i * 60) % 210) + 25;
+        for (let i = 1; i <= 4; i++) {
+          const rad = ((pulseTick * 34 + i * 52) % 215) + 22;
           ctx.beginPath();
           ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(99, 102, 241, ${Math.max(0.06, 0.48 - rad / 440)})`;
+          ctx.strokeStyle = i % 2 === 0
+            ? `rgba(34, 211, 238, ${Math.max(0.06, 0.45 - rad / 440)})`
+            : `rgba(192, 132, 252, ${Math.max(0.06, 0.45 - rad / 440)})`;
           ctx.lineWidth = 2.2;
           ctx.stroke();
         }
 
         particles.forEach(p => {
           p.a += p.sp;
-          const x = cx + Math.cos(p.a) * p.r * 1.55;
-          const y = cy + Math.sin(p.a * 1.25) * (p.r * 0.72);
+          const x = cx + Math.cos(p.a) * p.r * 1.62;
+          const y = cy + Math.sin(p.a * 1.25) * (p.r * 0.75);
           ctx.beginPath();
           ctx.arc(x, y, p.sz, 0, Math.PI * 2);
           ctx.fillStyle = p.col;
           ctx.fill();
         });
 
-        const scale = 1 + Math.sin(pulseTick * 2) * 0.03;
+        const scale = 1 + Math.sin(pulseTick * 2.2) * 0.035;
         ctx.save();
         ctx.translate(cx, cy);
         ctx.scale(scale, scale);
         ctx.textAlign = "center";
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "900 38px system-ui, sans-serif";
+        ctx.font = "900 40px system-ui, sans-serif";
         ctx.fillText("READY TO FIGHT!", 0, -10);
 
-        ctx.fillStyle = "#34d399";
-        ctx.font = "800 19px system-ui, sans-serif";
-        ctx.fillText(topicName, 0, 28);
+        ctx.fillStyle = "#22d3ee";
+        ctx.font = "800 20px system-ui, sans-serif";
+        ctx.fillText(topicName, 0, 30);
         ctx.restore();
 
         animId = requestAnimationFrame(frame);
@@ -526,7 +540,6 @@
       }
     }
 
-    /* SETUP RENDER */
     function renderSetup() {
       updateTopicUI();
       const box = document.getElementById("questionsContainer");
@@ -536,8 +549,8 @@
         div.className = "q-card";
         div.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:12px;color:#a5b4fc;">Q${idx + 1}</strong>
-            <button type="button" class="btn" style="padding:4px 8px;font-size:11px;color:#fca5a5;" onclick="delQ(${idx})">Remove</button>
+            <strong style="font-size:12px;color:#22d3ee;">Q${idx + 1}</strong>
+            <button type="button" class="btn" style="padding:4px 9px;font-size:11px;color:#fda4af;" onclick="delQ(${idx})">Remove</button>
           </div>
           <input type="text" value="${esc(item.q)}" onchange="questions[${idx}].q=this.value;saveQs();" placeholder="Question text..." />
           <div class="opt-grid">
@@ -620,7 +633,6 @@
 
       roundTimer = setInterval(() => {
         secLeft--;
-        beep(600, 0.07, "sine", 0.04);
         updatePrep();
         pushState();
         if (secLeft <= 0) {
@@ -641,7 +653,6 @@
       phase = "question";
       secLeft = 15;
       qStartMs = Date.now();
-      beep(780, 0.13, "sine", 0.05);
 
       document.getElementById("prepBox").classList.add("hidden");
       document.getElementById("questionBox").classList.remove("hidden");
@@ -655,13 +666,10 @@
 
       roundTimer = setInterval(() => {
         secLeft--;
-        if (secLeft <= 5 && secLeft > 0) beep(880, 0.08, "sine", 0.04);
         updateQuestionUI();
         pushState();
 
-        const total = Object.keys(players).length;
-        const done = Object.values(players).filter(p => p.lastAnswerQ === qIndex).length;
-        if ((total > 0 && done >= total) || secLeft <= 0) {
+        if (secLeft <= 0) {
           finishRound();
         }
       }, 1000);
@@ -689,7 +697,7 @@
         return `
           <div class="bar-box ${isCor ? "bar-correct" : ""}">
             <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;">
-              <span>${letters[i]}. ${esc(opt)} ${isCor ? "✓" : ""}</span>
+              <span>${letters[i]}. ${esc(opt)} ${isCor ? "✓ (Correct)" : ""}</span>
               <span>${counts[i]} (${pct}%)</span>
             </div>
             <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
@@ -702,9 +710,9 @@
 
     function finishRound() {
       clearInterval(roundTimer);
+      secLeft = 0;
       phase = "reveal";
-      beep(500, 0.16, "sine", 0.05);
-      document.getElementById("phaseLabel").textContent = "RESULTS";
+      document.getElementById("phaseLabel").textContent = "TIME UP — RESULTS";
       document.getElementById("revealBtn").classList.add("hidden");
       const nextBtn = document.getElementById("nextQBtn");
       nextBtn.classList.remove("hidden");
@@ -727,7 +735,7 @@
         return;
       }
       wrap.innerHTML = list.map((p, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:10px;background:#090e1d;border:1px solid #1e293b;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:10px;background:#070c1c;border:1px solid #23335c;margin-bottom:8px;">
           <span style="font-size:13px;font-weight:700;">#${i + 1} ${esc(p.name)}</span>
           <strong style="font-size:13px;color:#34d399;">${p.score || 0} pts</strong>
         </div>
@@ -737,7 +745,7 @@
     function renderFinal() {
       const list = rankedList();
       document.getElementById("finalWrap").innerHTML = list.map((p, i) => `
-        <div style="display:flex;justify-content:space-between;padding:12px 14px;border-radius:12px;background:#0f172a;border:1px solid #334155;margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;padding:12px 14px;border-radius:12px;background:#091024;border:1px solid #38bdf8;margin-bottom:8px;">
           <strong>#${i + 1} ${esc(p.name)}</strong>
           <strong style="color:#34d399;">${p.score || 0} pts</strong>
         </div>
@@ -770,6 +778,7 @@
       const ranks = {};
       list.forEach((p, i) => { ranks[p.id] = i + 1; });
       const qObj = questions[qIndex] || null;
+      const letters = ["A", "B", "C", "D"];
       try {
         await fetch(`${DB_URL}/rooms/${roomPin}/state.json`, {
           method: "PUT",
@@ -780,7 +789,12 @@
             qIndex,
             totalQuestions: questions.length,
             countdown: Math.max(0, secLeft),
-            question: qObj ? { q: qObj.q, options: qObj.options, correct: phase === "reveal" ? qObj.correct : null } : null,
+            question: qObj ? {
+              q: qObj.q,
+              options: qObj.options,
+              correctIndex: phase === "reveal" ? qObj.correct : null,
+              correctAnswer: phase === "reveal" ? `${letters[qObj.correct]}. ${qObj.options[qObj.correct]}` : null
+            } : null,
             ranks,
             updatedAt: Date.now()
           })
@@ -795,7 +809,6 @@
           const res = await fetch(`${DB_URL}/rooms/${roomPin}/players.json`);
           if (!res.ok) return;
           const data = await res.json();
-          const prev = Object.keys(players).length;
           const inc = data || {};
 
           Object.entries(inc).forEach(([id, v]) => {
@@ -812,7 +825,7 @@
             players[id] = cur;
           });
 
-          if (phase === "question") {
+          if (phase === "question" || phase === "reveal") {
             scoreAnswers();
             for (const p of Object.values(players)) {
               await fetch(`${DB_URL}/rooms/${roomPin}/players/${p.id}.json`, {
@@ -825,50 +838,32 @@
                 })
               });
             }
-            pushState();
+            if (phase === "reveal") pushState();
           }
 
           const arr = Object.values(players);
-          if (arr.length > prev) beep(660, 0.08, "sine", 0.04);
           document.getElementById("playerCount").textContent = arr.length;
           const grid = document.getElementById("playersGrid");
           grid.innerHTML = arr.length
             ? arr.map(p => `<div class="player-chip">${esc(p.name)}</div>`).join("")
-            : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:30px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>`;
+            : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>`;
           renderBoard();
         } catch (e) {}
-      }, 900);
+      }, 800);
     }
 
-    /* EVENT BINDINGS */
     document.getElementById("topicInputSide").addEventListener("input", e => {
       topicName = e.target.value.trim() || "MindRush Arena";
       localStorage.setItem(TOPIC_KEY, topicName);
-      document.getElementById("topTitle").textContent = topicName;
-      document.getElementById("animHeaderTopic").textContent = topicName;
+      updateTopicUI();
     });
 
-    document.getElementById("musicBtn").addEventListener("click", () => {
-      musicOn = !musicOn;
-      clearInterval(musicTimer);
-      document.getElementById("musicBtn").textContent = musicOn ? "Music: ON" : "Music: OFF";
-      if (musicOn) {
-        const notes = [293.66, 369.99, 440.0, 587.33, 440.0, 369.99];
-        let step = 0;
-        musicTimer = setInterval(() => {
-          beep(notes[step % notes.length], 0.15, "triangle", 0.03);
-          step++;
-        }, 270);
-      }
-    });
-
-    document.getElementById("sfxBtn").addEventListener("click", () => {
-      sfxOn = !sfxOn;
-      document.getElementById("sfxBtn").textContent = sfxOn ? "SFX: ON" : "SFX: OFF";
-    });
-
-    document.getElementById("animNextBtn").addEventListener("click", goLobby);
+    document.getElementById("topAnimBtn").addEventListener("click", goAnim);
+    document.getElementById("topEditBtn").addEventListener("click", goSetup);
+    document.getElementById("topLobbyBtn").addEventListener("click", goLobby);
+    document.getElementById("animNextBtn").addEventListener("click", goSetup);
     document.getElementById("animEditBtn").addEventListener("click", goSetup);
+    document.getElementById("animLobbyBtn").addEventListener("click", goLobby);
     document.getElementById("backAnimBtn").addEventListener("click", goAnim);
     document.getElementById("setupNextBtn").addEventListener("click", goLobby);
     document.getElementById("lobbyAnimBtn").addEventListener("click", goAnim);
@@ -907,7 +902,6 @@
       goAnim();
     });
 
-    /* START DIRECTLY ON ANIMATION */
     updateTopicUI();
     showView("viewAnim");
     startAnimation();
