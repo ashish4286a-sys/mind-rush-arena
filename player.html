@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LivePulse — Member Join</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at top, #171d36 0%, #090c18 75%);
+      color: #f8fafc;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .glass {
+      background: rgba(17, 24, 39, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+  </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+  <!-- =====================================================================
+       STEP 1: PASTE THE EXACT SAME FIREBASE REALTIME DATABASE URL BELOW
+       Example: "https://your-new-project-default-rtdb.firebaseio.com"
+       ===================================================================== -->
+  <script>
+    const DEFAULT_FIREBASE_DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
+  </script>
+
+  <div class="w-full max-w-md space-y-4">
+    <!-- Top Player Status Bar -->
+    <div class="glass rounded-2xl px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-black text-sm">LP</div>
+        <span class="font-bold text-sm">Member Arena</span>
+      </div>
+      <div class="text-right text-xs">
+        <span class="text-slate-400">Rank: </span>
+        <strong id="playerRankText" class="text-amber-300 text-sm">#—</strong>
+        <span class="mx-1.5 text-slate-600">|</span>
+        <strong id="playerScoreText" class="text-emerald-400 text-sm">0 pts</strong>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: JOIN FORM (No Host Option Here) -->
+    <section id="joinScreen" class="glass rounded-2xl p-6 space-y-4">
+      <h1 class="text-xl font-extrabold">Join Live Quiz</h1>
+      <p class="text-xs text-slate-400">Enter your name to join the room scanned from the host screen.</p>
+
+      <div id="dbManualWrap" class="hidden space-y-1">
+        <label class="text-xs text-slate-400">Firebase Database URL</label>
+        <input id="dbUrlInput" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs text-slate-400">Room PIN</label>
+        <input id="roomPinInput" type="text" maxlength="6" placeholder="6-digit PIN"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base font-bold tracking-widest" />
+      </div>
+
+      <div class="space-y-1">
+        <label class="text-xs text-slate-400">Your Name</label>
+        <input id="nicknameInput" type="text" placeholder="Enter your name"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm" />
+      </div>
+
+      <p id="joinError" class="text-xs text-rose-400 hidden"></p>
+
+      <button onclick="joinRoom()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm">
+        Join Game →
+      </button>
+    </section>
+
+    <!-- SCREEN 2: WAITING IN LOBBY -->
+    <section id="waitingLobbyScreen" class="hidden glass rounded-2xl p-8 text-center space-y-3">
+      <p class="text-xs uppercase tracking-wider text-indigo-300 font-bold">You're In!</p>
+      <h2 id="joinedNameDisplay" class="text-2xl font-black"></h2>
+      <p class="text-sm text-slate-400">Waiting for host to start the quiz...</p>
+    </section>
+
+    <!-- SCREEN 3: 5-SECOND GET READY -->
+    <section id="prepScreen" class="hidden glass rounded-2xl p-8 text-center space-y-3">
+      <p class="text-xs uppercase tracking-widest text-amber-300 font-bold">Get Ready!</p>
+      <p id="playerPrepCount" class="text-6xl font-black text-white">5</p>
+      <p id="playerQLabel" class="text-xs text-slate-400">Question 1</p>
+    </section>
+
+    <!-- SCREEN 4: 15-SECOND ANSWER BUTTONS -->
+    <section id="answerScreen" class="hidden glass rounded-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span id="ansQProgress">Question 1</span>
+        <span id="ansTimerText" class="text-base font-black text-amber-300">15s</span>
+      </div>
+      <h2 id="ansQuestionText" class="text-lg font-extrabold leading-snug"></h2>
+      <div id="playerOptionsGrid" class="grid grid-cols-1 gap-2.5"></div>
+      <p id="lockedStatus" class="hidden text-center text-xs font-semibold text-emerald-400 py-1">
+        Answer locked! Waiting for round to finish...
+      </p>
+    </section>
+
+    <!-- SCREEN 5: ROUND RESULT / FINAL -->
+    <section id="resultScreen" class="hidden glass rounded-2xl p-7 text-center space-y-3">
+      <p id="roundVerdict" class="text-2xl font-black"></p>
+      <p id="roundPointsEarned" class="text-sm text-slate-300"></p>
+      <div class="pt-2 border-t border-slate-800 flex justify-around text-sm">
+        <div>
+          <p class="text-xs text-slate-400">Your Rank</p>
+          <p id="resRank" class="font-black text-amber-300 text-lg">#—</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-400">Total Points</p>
+          <p id="resScore" class="font-black text-emerald-400 text-lg">0</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const urlPin = (params.get("room") || "").trim();
+    let dbUrl = localStorage.getItem("livepulse_db_url") || DEFAULT_FIREBASE_DB_URL || "";
+    let playerId = "p_" + Math.random().toString(36).slice(2, 10);
+    let roomPin = urlPin;
+    let nickname = "";
+    let submittedForQ = -1;
+    let pollTimer = null;
+
+    if (urlPin) document.getElementById("roomPinInput").value = urlPin;
+    if (!dbUrl) document.getElementById("dbManualWrap").classList.remove("hidden");
+
+    function showPlayerScreen(id) {
+      ["joinScreen", "waitingLobbyScreen", "prepScreen", "answerScreen", "resultScreen"].forEach(s => {
+        document.getElementById(s).classList.add("hidden");
+      });
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    async function joinRoom() {
+      const errEl = document.getElementById("joinError");
+      errEl.classList.add("hidden");
+
+      const manualDb = document.getElementById("dbUrlInput").value.trim().replace(/\/+$/, "");
+      if (manualDb) {
+        dbUrl = manualDb;
+        localStorage.setItem("livepulse_db_url", dbUrl);
+      }
+
+      roomPin = document.getElementById("roomPinInput").value.trim();
+      nickname = document.getElementById("nicknameInput").value.trim();
+
+      if (!dbUrl || !dbUrl.startsWith("https://")) {
+        errEl.textContent = "Firebase Database URL is missing.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!/^\d{6}$/.test(roomPin)) {
+        errEl.textContent = "Please enter a valid 6-digit Room PIN.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!nickname) {
+        errEl.textContent = "Please enter your name.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const stateRes = await fetch(`${dbUrl}/rooms/${roomPin}/state.json`);
+        const stateData = await stateRes.json();
+        if (!stateData) {
+          errEl.textContent = "Room not found. Make sure Host Lobby is open.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        await fetch(`${dbUrl}/rooms/${roomPin}/players/${playerId}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: nickname,
+            score: 0,
+            lastAnswerQ: -1,
+            joinedAt: Date.now()
+          })
+        });
+
+        document.getElementById("joinedNameDisplay").textContent = nickname;
+        showPlayerScreen("waitingLobbyScreen");
+        startPlayerLoop();
+      } catch (_) {
+        errEl.textContent = "Connection error. Check Firebase URL and internet.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function sendChoice(choiceIdx, qIndex) {
+      if (submittedForQ === qIndex) return;
+      submittedForQ = qIndex;
+      document.getElementById("lockedStatus").classList.remove("hidden");
+      document.querySelectorAll(".opt-btn").forEach(b => (b.disabled = true));
+
+      try {
+        await fetch(`${dbUrl}/rooms/${roomPin}/players/${playerId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lastAnswerQ: qIndex,
+            lastChoice: choiceIdx,
+            lastAnswerAt: Date.now()
+          })
+        });
+      } catch (_) {}
+    }
+
+    function startPlayerLoop() {
+      clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        try {
+          const [sRes, pRes] = await Promise.all([
+            fetch(`${dbUrl}/rooms/${roomPin}/state.json`),
+            fetch(`${dbUrl}/rooms/${roomPin}/players/${playerId}.json`)
+          ]);
+          const state = await sRes.json();
+          const me = await pRes.json();
+          if (!state) return;
+
+          const myRank = state.ranks && state.ranks[playerId] ? `#${state.ranks[playerId]}` : "#—";
+          const myScore = me && typeof me.score === "number" ? me.score : 0;
+
+          document.getElementById("playerRankText").textContent = myRank;
+          document.getElementById("playerScoreText").textContent = `${myScore} pts`;
+          document.getElementById("resRank").textContent = myRank;
+          document.getElementById("resScore").textContent = String(myScore);
+
+          if (state.phase === "lobby") {
+            showPlayerScreen("waitingLobbyScreen");
+          } else if (state.phase === "prep") {
+            showPlayerScreen("prepScreen");
+            document.getElementById("playerPrepCount").textContent = String(state.countdown ?? 5);
+            document.getElementById("playerQLabel").textContent = `Question ${(state.qIndex || 0) + 1} of ${state.totalQuestions || 10}`;
+          } else if (state.phase === "question" && state.question) {
+            showPlayerScreen("answerScreen");
+            document.getElementById("ansQProgress").textContent = `Question ${(state.qIndex || 0) + 1} / ${state.totalQuestions || 10}`;
+            document.getElementById("ansTimerText").textContent = `${state.countdown ?? 15}s`;
+            document.getElementById("ansQuestionText").textContent = state.question.q;
+
+            if (submittedForQ !== state.qIndex) {
+              const labels = ["A", "B", "C", "D"];
+              const grid = document.getElementById("playerOptionsGrid");
+              grid.innerHTML = state.question.options.map((opt, idx) => `
+                <button onclick="sendChoice(${idx}, ${state.qIndex})"
+                  class="opt-btn w-full text-left px-4 py-3.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/40 font-bold text-sm">
+                  <span class="mr-2 text-indigo-300">${labels[idx]}.</span>${escapeHtml(opt)}
+                </button>
+              `).join("");
+              document.getElementById("lockedStatus").classList.add("hidden");
+            }
+          } else if (state.phase === "reveal" || state.phase === "finished") {
+            showPlayerScreen("resultScreen");
+            if (state.phase === "finished") {
+              document.getElementById("roundVerdict").textContent = "Quiz Finished!";
+              document.getElementById("roundPointsEarned").textContent = "Check host screen for final winners.";
+            } else if (me && me.lastAnswerQ === state.qIndex) {
+              document.getElementById("roundVerdict").textContent = me.lastCorrect ? "Correct! 🎉" : "Wrong Answer";
+              document.getElementById("roundPointsEarned").textContent = `+${me.lastEarned || 0} points this round`;
+            } else {
+              document.getElementById("roundVerdict").textContent = "Time Up / Not Answered";
+              document.getElementById("roundPointsEarned").textContent = "+0 points this round";
+            }
+          }
+        } catch (_) {}
+      }, 650);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" }[m]));
+    }
+  </script>
+</body>
+</html>
