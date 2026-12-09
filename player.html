@@ -10,10 +10,8 @@
       margin: 0;
       padding: 16px;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at top, rgba(168, 85, 247, 0.22), transparent 45%),
-        linear-gradient(180deg, #060a17 0%, #0c1329 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #060a17;
       color: #f8fafc;
       display: flex;
       justify-content: center;
@@ -22,16 +20,14 @@
     .box {
       width: 100%;
       max-width: 440px;
-      background: rgba(15, 23, 48, 0.96);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: #0f1730;
+      border: 1px solid #38bdf8;
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 16px 36px -16px rgba(0, 0, 0, 0.85);
     }
     .topbar {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       font-size: 13px;
       padding-bottom: 12px;
       margin-bottom: 14px;
@@ -53,13 +49,12 @@
       padding: 13px;
       border: 0;
       border-radius: 11px;
-      background: linear-gradient(135deg, #10b981, #22d3ee);
+      background: #10b981;
       color: #03130d;
       font-weight: 900;
       font-size: 16px;
       cursor: pointer;
     }
-    button.main-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .opt-btn {
       width: 100%;
       text-align: left;
@@ -73,18 +68,14 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .opt-btn.selected {
-      border-color: #22d3ee;
-      background: rgba(34, 211, 238, 0.24);
-    }
-    .opt-btn:disabled { opacity: 0.75; cursor: not-allowed; }
+    .opt-btn.selected { border-color: #22d3ee; background: #164e63; }
     .center { text-align: center; padding: 14px 4px; }
     .big { font-size: 56px; font-weight: 900; color: #22d3ee; margin: 10px 0; }
     .muted { color: #cbd5e1; font-size: 13px; }
     .err { color: #fda4af; font-size: 13px; margin-bottom: 10px; font-weight: 700; word-break: break-word; }
     .ok { color: #34d399; font-size: 13px; font-weight: 800; }
-    .wrong { color: #fb7185; font-size: 23px; font-weight: 900; }
-    .right { color: #34d399; font-size: 23px; font-weight: 900; }
+    .wrong { color: #fb7185; font-size: 22px; font-weight: 900; }
+    .right { color: #34d399; font-size: 22px; font-weight: 900; }
     .ans-card {
       background: #070c1c;
       border: 1px solid #23335c;
@@ -122,8 +113,8 @@
     </div>
 
     <div id="viewJoin">
-      <h2 style="margin:0 0 6px;font-size:21px;color:#f8fafc;">Join Live Quiz</h2>
-      <p id="qrAutoNote" class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
+      <h2 style="margin:0 0 6px;font-size:21px;">Join Live Quiz</h2>
+      <p id="statusNote" class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
 
       <label>Room PIN</label>
       <input id="pinInput" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit PIN" />
@@ -142,7 +133,7 @@
     </div>
 
     <div id="viewPrep" class="center" style="display:none;">
-      <div style="color:#fbbf24;font-weight:900;font-size:13px;letter-spacing:1.5px;">GET READY!</div>
+      <div style="color:#fbbf24;font-weight:900;font-size:13px;">GET READY!</div>
       <div id="prepSec" class="big">5</div>
       <div id="prepQInfo" class="muted">Question 1</div>
     </div>
@@ -170,160 +161,144 @@
         Your Rank: <strong id="resRank" style="color:#fbbf24">#—</strong> |
         Your Score: <strong id="resScore" style="color:#34d399">0</strong>
       </div>
-
       <div class="mini-board">
-        <div style="font-size:12px;font-weight:800;color:#c084fc;margin-bottom:8px;">Live Standings (All Players)</div>
+        <div style="font-size:12px;font-weight:800;color:#c084fc;margin-bottom:8px;">Live Standings</div>
         <div id="phoneBoardWrap"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
-    const playerId = "p_" + Math.random().toString(36).slice(2, 9);
+    var DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
+    var playerId = "p_" + Math.random().toString(36).slice(2, 9);
+    var roomPin = "";
+    var playerName = "";
+    var currentOptions = [];
+    var renderedQ = -1;
+    var answeredQ = -1;
+    var pickedChoice = null;
+    var timer = null;
 
-    let roomPin = "";
-    let playerName = "";
-    let currentOptions = [];
-    let renderedQ = -1;
-    let answeredQ = -1;
-    let pickedChoice = null;
-    let timer = null;
-
-    function detectPinFromUrl() {
-      const href = window.location.href || "";
-      const params = new URLSearchParams(window.location.search || "");
-      const qPin = params.get("room");
-      if (qPin && qPin.trim() !== "") return qPin.trim();
-
-      const m = href.match(/[?&#]room=([0-9A-Za-z_-]+)/i);
-      if (m && m[1]) return m[1];
-
-      const h = (window.location.hash || "").replace(/^#/, "");
-      if (/^[0-9]{4,8}$/.test(h)) return h;
-
-      return "";
-    }
-
-    const autoPin = detectPinFromUrl();
-    if (autoPin) {
-      document.getElementById("pinInput").value = autoPin;
-      const note = document.getElementById("qrAutoNote");
-      note.className = "ok";
-      note.textContent = "QR se Room PIN (" + autoPin + ") auto-fill ho gaya! Apna naam likho.";
-    }
+    (function fillPinFromUrl() {
+      var s = window.location.search || "";
+      var idx = s.indexOf("room=");
+      if (idx !== -1) {
+        var val = s.slice(idx + 5).split("&")[0].trim();
+        if (val) {
+          document.getElementById("pinInput").value = val;
+          document.getElementById("statusNote").className = "ok";
+          document.getElementById("statusNote").textContent = "PIN auto-filled: " + val;
+        }
+      }
+    })();
 
     function showOnly(id) {
-      ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(function(v) {
-        document.getElementById(v).style.display = (v === id) ? "block" : "none";
-      });
+      var list = ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"];
+      for (var i = 0; i < list.length; i++) {
+        document.getElementById(list[i]).style.display = (list[i] === id) ? "block" : "none";
+      }
     }
 
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, function(c) {
-        return ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" })[c];
-      });
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
 
-    async function joinGame() {
-      const errEl = document.getElementById("errMsg");
-      const btn = document.getElementById("joinBtn");
+    function joinGame() {
+      var errEl = document.getElementById("errMsg");
+      var btn = document.getElementById("joinBtn");
       errEl.textContent = "";
 
       roomPin = document.getElementById("pinInput").value.trim();
       playerName = document.getElementById("nameInput").value.trim();
 
       if (!roomPin || !playerName) {
-        errEl.textContent = "Room PIN aur Name dono zaroori hain.";
+        errEl.textContent = "Room PIN aur Name dono daalo.";
         return;
       }
 
       btn.disabled = true;
       btn.textContent = "Joining...";
 
-      try {
-        const res = await fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/state.json");
-        if (!res.ok) {
-          throw new Error("Database read HTTP " + res.status);
-        }
-        const st = await res.json();
-        if (!st) {
-          errEl.textContent = "Room PIN (" + roomPin + ") active nahi mila. Laptop par QR Lobby open rakho.";
+      fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/state.json")
+        .then(function(res) {
+          if (!res.ok) throw new Error("Read HTTP " + res.status);
+          return res.json();
+        })
+        .then(function(st) {
+          if (!st) {
+            errEl.textContent = "Room " + roomPin + " active nahi hai. Host screen par QR Lobby kholo.";
+            btn.disabled = false;
+            btn.textContent = "Join Game ->";
+            return null;
+          }
+          return fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + playerId + ".json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: playerName, score: 0, lastAnswerQ: -1, joinedAt: Date.now() })
+          });
+        })
+        .then(function(putRes) {
+          if (!putRes) return;
+          if (!putRes.ok) throw new Error("Write HTTP " + putRes.status);
+          document.getElementById("waitName").textContent = playerName;
+          showOnly("viewWait");
+          startLoop();
+        })
+        .catch(function(err) {
+          errEl.textContent = "Error: " + (err && err.message ? err.message : "Network error");
           btn.disabled = false;
           btn.textContent = "Join Game ->";
-          return;
-        }
-
-        const putRes = await fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + playerId + ".json", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: playerName,
-            score: 0,
-            lastAnswerQ: -1,
-            joinedAt: Date.now()
-          })
         });
-        if (!putRes.ok) {
-          throw new Error("Database write HTTP " + putRes.status + " (Check Firebase Rules)");
-        }
-
-        document.getElementById("waitName").textContent = playerName;
-        showOnly("viewWait");
-        startLoop();
-      } catch (e) {
-        errEl.textContent = "Join failed: " + (e && e.message ? e.message : "Network/Firebase error");
-        btn.disabled = false;
-        btn.textContent = "Join Game ->";
-      }
     }
 
-    async function pickOption(idx, qIdx) {
+    function pickOption(idx, qIdx) {
       if (answeredQ === qIdx) return;
       answeredQ = qIdx;
       pickedChoice = idx;
       document.getElementById("lockMsg").style.display = "block";
-      document.querySelectorAll(".opt-btn").forEach(function(b, bi) {
-        b.disabled = true;
-        if (bi === idx) b.classList.add("selected");
-      });
-      try {
-        await fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + playerId + ".json", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lastAnswerQ: qIdx, lastChoice: idx, lastAnswerAt: Date.now() })
-        });
-      } catch (e) {}
+      var btns = document.querySelectorAll(".opt-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].disabled = true;
+        if (i === idx) btns[i].className += " selected";
+      }
+      fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + playerId + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lastAnswerQ: qIdx, lastChoice: idx, lastAnswerAt: Date.now() })
+      }).catch(function() {});
     }
 
     function renderPhoneBoard(list) {
-      const wrap = document.getElementById("phoneBoardWrap");
-      if (!Array.isArray(list) || !list.length) {
+      var wrap = document.getElementById("phoneBoardWrap");
+      if (!list || !list.length) {
         wrap.innerHTML = '<div class="muted">Scores updating...</div>';
         return;
       }
-      wrap.innerHTML = list.map(function(row) {
-        return '<div class="mini-row">' +
-          '<span><strong>#' + row.rank + '</strong> ' + esc(row.name) + '</span>' +
-          '<strong style="color:#34d399;">' + row.score + ' pts</strong>' +
-        '</div>';
-      }).join("");
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        html += '<div class="mini-row"><span><strong>#' + r.rank + '</strong> ' + esc(r.name) + '</span><strong style="color:#34d399;">' + r.score + ' pts</strong></div>';
+      }
+      wrap.innerHTML = html;
     }
 
     function startLoop() {
       if (timer) clearInterval(timer);
-      timer = setInterval(async function() {
-        try {
-          const [sRes, pRes] = await Promise.all([
-            fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/state.json"),
-            fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + playerId + ".json")
-          ]);
-          const st = await sRes.json();
-          const me = await pRes.json();
+      timer = setInterval(function() {
+        Promise.all([
+          fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/state.json").then(function(r) { return r.json(); }),
+          fetch(DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + playerId + ".json").then(function(r) { return r.json(); })
+        ]).then(function(pair) {
+          var st = pair[0];
+          var me = pair[1];
           if (!st) return;
 
-          const rank = (st.ranks && st.ranks[playerId]) ? ("#" + st.ranks[playerId]) : "#—";
-          const score = (me && typeof me.score === "number") ? me.score : 0;
+          var rank = (st.ranks && st.ranks[playerId]) ? ("#" + st.ranks[playerId]) : "#—";
+          var score = (me && typeof me.score === "number") ? me.score : 0;
 
           document.getElementById("rankVal").textContent = rank;
           document.getElementById("scoreVal").textContent = score;
@@ -334,13 +309,13 @@
             showOnly("viewWait");
           } else if (st.phase === "prep") {
             showOnly("viewPrep");
-            document.getElementById("prepSec").textContent = st.countdown != null ? st.countdown : 5;
+            document.getElementById("prepSec").textContent = (st.countdown != null) ? st.countdown : 5;
             document.getElementById("prepQInfo").textContent = "Question " + ((st.qIndex || 0) + 1) + " of " + (st.totalQuestions || 10);
           } else if (st.phase === "question" && st.question) {
             showOnly("viewQuestion");
             currentOptions = st.question.options || [];
             document.getElementById("qNumLabel").textContent = "Question " + ((st.qIndex || 0) + 1) + " / " + (st.totalQuestions || 10);
-            document.getElementById("qSec").textContent = (st.countdown != null ? st.countdown : 15) + "s";
+            document.getElementById("qSec").textContent = ((st.countdown != null) ? st.countdown : 15) + "s";
             document.getElementById("qText").textContent = st.question.q;
 
             if (renderedQ !== st.qIndex) {
@@ -348,26 +323,26 @@
               answeredQ = -1;
               pickedChoice = null;
               document.getElementById("lockMsg").style.display = "none";
-              const letters = ["A", "B", "C", "D"];
-              document.getElementById("optsWrap").innerHTML = currentOptions.map(function(opt, i) {
-                return '<button type="button" class="opt-btn" onclick="pickOption(' + i + ', ' + st.qIndex + ')">' +
-                  letters[i] + ". " + esc(opt) +
-                '</button>';
-              }).join("");
+              var letters = ["A", "B", "C", "D"];
+              var html = "";
+              for (var i = 0; i < currentOptions.length; i++) {
+                html += '<button type="button" class="opt-btn" onclick="pickOption(' + i + ', ' + st.qIndex + ')">' + letters[i] + ". " + esc(currentOptions[i]) + '</button>';
+              }
+              document.getElementById("optsWrap").innerHTML = html;
             }
           } else if (st.phase === "reveal" || st.phase === "finished") {
             showOnly("viewResult");
-            const letters = ["A", "B", "C", "D"];
-            const pickedText = (typeof pickedChoice === "number" && currentOptions[pickedChoice])
-              ? (letters[pickedChoice] + ". " + currentOptions[pickedChoice])
+            var letters2 = ["A", "B", "C", "D"];
+            var pickedText = (typeof pickedChoice === "number" && currentOptions[pickedChoice])
+              ? (letters2[pickedChoice] + ". " + currentOptions[pickedChoice])
               : "Not Answered";
-            const correctText = (st.question && st.question.correctAnswer) || "Revealed on Host Screen";
+            var correctText = (st.question && st.question.correctAnswer) || "Revealed on Host";
 
             document.getElementById("resPicked").textContent = pickedText;
             document.getElementById("resCorrect").textContent = correctText;
             renderPhoneBoard(st.leaderboard);
 
-            const verdictEl = document.getElementById("resVerdict");
+            var verdictEl = document.getElementById("resVerdict");
             if (st.phase === "finished") {
               verdictEl.className = "right";
               verdictEl.textContent = "QUIZ COMPLETED!";
@@ -387,7 +362,7 @@
               document.getElementById("resPoints").textContent = "+0 points this round";
             }
           }
-        } catch (e) {}
+        }).catch(function() {});
       }, 650);
     }
   </script>
