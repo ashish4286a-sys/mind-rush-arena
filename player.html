@@ -22,7 +22,7 @@
     .box {
       width: 100%;
       max-width: 440px;
-      background: rgba(15, 23, 48, 0.95);
+      background: rgba(15, 23, 48, 0.96);
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 16px;
       padding: 18px;
@@ -40,25 +40,26 @@
     label { display: block; font-size: 12px; color: #93c5fd; font-weight: 700; margin-bottom: 4px; }
     input {
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px;
       border-radius: 10px;
       border: 1px solid #3b4b75;
       background: #050917;
       color: #fff;
-      font-size: 15px;
+      font-size: 16px;
       margin-bottom: 12px;
     }
     button.main-btn {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: 0;
       border-radius: 11px;
       background: linear-gradient(135deg, #10b981, #22d3ee);
       color: #03130d;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 16px;
       cursor: pointer;
     }
+    button.main-btn:disabled { opacity: 0.65; }
     .opt-btn {
       width: 100%;
       text-align: left;
@@ -122,13 +123,16 @@
 
     <div id="viewJoin">
       <h2 style="margin:0 0 6px;font-size:21px;color:#f8fafc;">Join Live Quiz</h2>
-      <p class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
+      <p id="qrAutoNote" class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
+
       <label>Room PIN</label>
-      <input id="pinInput" type="text" maxlength="6" placeholder="6-digit PIN" />
+      <input id="pinInput" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit PIN" />
+
       <label>Your Name</label>
       <input id="nameInput" type="text" placeholder="Apna naam likho" />
+
       <div id="errMsg" class="err"></div>
-      <button id="joinBtn" class="main-btn" type="button">Join Game -></button>
+      <button id="joinBtn" class="main-btn" type="button" onclick="joinGame()">Join Game -></button>
     </div>
 
     <div id="viewWait" class="center" style="display:none;">
@@ -176,7 +180,6 @@
 
   <script>
     const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
-    const urlPin = new URLSearchParams(window.location.search).get("room");
     const playerId = "p_" + Math.random().toString(36).slice(2, 9);
 
     let roomPin = "";
@@ -187,7 +190,21 @@
     let pickedChoice = null;
     let timer = null;
 
-    if (urlPin) document.getElementById("pinInput").value = urlPin.trim();
+    function detectPinFromUrl() {
+      const fullHref = window.location.href || "";
+      const byQuery = new URLSearchParams(window.location.search).get("room");
+      if (byQuery && /^\d{4,8}$/.test(byQuery.trim())) return byQuery.trim();
+      const match = fullHref.match(/[?&#]room=(\d{4,8})/i) || fullHref.match(/#(\d{4,8})/);
+      return match ? match[1] : "";
+    }
+
+    const autoPin = detectPinFromUrl();
+    if (autoPin) {
+      document.getElementById("pinInput").value = autoPin;
+      const note = document.getElementById("qrAutoNote");
+      note.className = "ok";
+      note.textContent = "QR se Room PIN (" + autoPin + ") auto-fill ho gaya! Apna naam likho.";
+    }
 
     function showOnly(id) {
       ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(function(v) {
@@ -201,9 +218,11 @@
       });
     }
 
-    document.getElementById("joinBtn").addEventListener("click", async function() {
+    async function joinGame() {
       const errEl = document.getElementById("errMsg");
+      const btn = document.getElementById("joinBtn");
       errEl.textContent = "";
+
       roomPin = document.getElementById("pinInput").value.trim();
       playerName = document.getElementById("nameInput").value.trim();
 
@@ -212,29 +231,47 @@
         return;
       }
 
+      btn.disabled = true;
+      btn.textContent = "Joining...";
+
       try {
         const res = await fetch(DB_URL + "/rooms/" + roomPin + "/state.json");
+        if (!res.ok) {
+          throw new Error("Database HTTP " + res.status);
+        }
         const st = await res.json();
         if (!st) {
-          errEl.textContent = "Room nahi mila. Host screen par QR Lobby open karo.";
+          errEl.textContent = "Room PIN (" + roomPin + ") active nahi mila. Host screen par QR Lobby open rakho.";
+          btn.disabled = false;
+          btn.textContent = "Join Game ->";
           return;
         }
 
-        await fetch(DB_URL + "/rooms/" + roomPin + "/players/" + playerId + ".json", {
+        const putRes = await fetch(DB_URL + "/rooms/" + roomPin + "/players/" + playerId + ".json", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: playerName, score: 0, lastAnswerQ: -1, joinedAt: Date.now() })
+          body: JSON.stringify({
+            name: playerName,
+            score: 0,
+            lastAnswerQ: -1,
+            joinedAt: Date.now()
+          })
         });
+        if (!putRes.ok) {
+          throw new Error("Write failed HTTP " + putRes.status);
+        }
 
         document.getElementById("waitName").textContent = playerName;
         showOnly("viewWait");
         startLoop();
       } catch (e) {
-        errEl.textContent = "Connection error: " + e.message;
+        errEl.textContent = "Join error: " + (e.message || "Network problem");
+        btn.disabled = false;
+        btn.textContent = "Join Game ->";
       }
-    });
+    }
 
-    window.pickOption = async function(idx, qIdx) {
+    async function pickOption(idx, qIdx) {
       if (answeredQ === qIdx) return;
       answeredQ = qIdx;
       pickedChoice = idx;
@@ -250,7 +287,7 @@
           body: JSON.stringify({ lastAnswerQ: qIdx, lastChoice: idx, lastAnswerAt: Date.now() })
         });
       } catch (e) {}
-    };
+    }
 
     function renderPhoneBoard(list) {
       const wrap = document.getElementById("phoneBoardWrap");
@@ -290,13 +327,13 @@
             showOnly("viewWait");
           } else if (st.phase === "prep") {
             showOnly("viewPrep");
-            document.getElementById("prepSec").textContent = st.countdown ?? 5;
+            document.getElementById("prepSec").textContent = st.countdown != null ? st.countdown : 5;
             document.getElementById("prepQInfo").textContent = "Question " + ((st.qIndex || 0) + 1) + " of " + (st.totalQuestions || 10);
           } else if (st.phase === "question" && st.question) {
             showOnly("viewQuestion");
             currentOptions = st.question.options || [];
             document.getElementById("qNumLabel").textContent = "Question " + ((st.qIndex || 0) + 1) + " / " + (st.totalQuestions || 10);
-            document.getElementById("qSec").textContent = (st.countdown ?? 15) + "s";
+            document.getElementById("qSec").textContent = (st.countdown != null ? st.countdown : 15) + "s";
             document.getElementById("qText").textContent = st.question.q;
 
             if (renderedQ !== st.qIndex) {
