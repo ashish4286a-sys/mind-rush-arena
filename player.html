@@ -19,11 +19,214 @@
       display: flex;
       justify-content: center;
       align-items: center;
+      overflow-x: hidden;
     }
+
+    /* Full-Screen Silent Animation Layer */
+    #fxLayer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+      display: none;
+    }
+    #fxLayer.active {
+      display: block;
+    }
+
+    /* 1. Flying Dragon */
+    .fx-dragon {
+      position: absolute;
+      top: 14%;
+      left: -240px;
+      width: 220px;
+      height: 130px;
+      filter: drop-shadow(0 12px 24px rgba(56, 189, 248, 0.35));
+      animation: dragonFlyAcross 3.2s cubic-bezier(0.22, 0.8, 0.36, 1) forwards;
+    }
+    .fx-dragon .wing {
+      transform-box: fill-box;
+      transform-origin: 50% 85%;
+      animation: wingFlap 0.36s ease-in-out infinite alternate;
+    }
+    @keyframes dragonFlyAcross {
+      0% { transform: translate(-240px, 28px) scale(0.92); opacity: 0; }
+      15% { opacity: 1; }
+      55% { transform: translate(42vw, -16px) scale(1.04); opacity: 1; }
+      100% { transform: translate(115vw, 18px) scale(0.98); opacity: 0; }
+    }
+    @keyframes wingFlap {
+      0% { transform: rotate(-18deg); }
+      100% { transform: rotate(28deg); }
+    }
+
+    /* 2. Shooting Comets / Stars */
+    .fx-comet {
+      position: absolute;
+      width: 120px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0), #38bdf8, #ffffff);
+      box-shadow: 0 0 14px #38bdf8;
+      animation: cometStreak 1.8s ease-out infinite;
+    }
+    @keyframes cometStreak {
+      0% { transform: translate(105vw, -10vh) rotate(-26deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translate(-25vw, 65vh) rotate(-26deg); opacity: 0; }
+    }
+
+    /* 3. Neon Energy Rings */
+    .fx-ring {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 90px;
+      height: 90px;
+      margin: -45px 0 0 -45px;
+      border-radius: 50%;
+      border: 3px solid rgba(52, 211, 153, 0.8);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.45);
+      animation: ringExpand 1.9s ease-out infinite;
+    }
+    @keyframes ringExpand {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(5.2); opacity: 0; }
+    }
+
+    /* 4. Rising Glowing Orbs */
+    .fx-orb {
+      position: absolute;
+      bottom: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #a855f7 55%, rgba(168, 85, 247, 0));
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.65);
+      animation: orbRise 2.8s ease-in-out infinite;
+    }
+    @keyframes orbRise {
+      0% { transform: translateY(0) scale(0.7); opacity: 0; }
+      20% { opacity: 0.9; }
+      100% { transform: translateY(-108vh) scale(1.15); opacity: 0; }
+    }
+
+    /* 5. Diagonal Aurora Sweeps */
+    .fx-aurora {
+      position: absolute;
+      inset: -25%;
+      background: linear-gradient(120deg,
+        transparent 25%,
+        rgba(34, 211, 238, 0.16) 42%,
+        rgba(168, 85, 247, 0.18) 56%,
+        transparent 72%);
+      animation: auroraSweep 2.6s ease-in-out infinite alternate;
+    }
+    @keyframes auroraSweep {
+      0% { transform: translateX(-16%) rotate(-4deg); }
+      100% { transform: translateX(16%) rotate(4deg); }
+    }
+
+    /* 6. Floating Spark Diamonds */
+    .fx-spark {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      transform: rotate(45deg);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.7);
+      animation: sparkFloat 2.1s ease-in-out infinite;
+    }
+    @keyframes sparkFloat {
+      0% { transform: translateY(20px) rotate(45deg) scale(0.5); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateY(-120px) rotate(225deg) scale(1.1); opacity: 0; }
+    }
+
+    /* 7. Side Sweeping Beams */
+    .fx-beam {
+      position: absolute;
+      left: -100%;
+      width: 100%;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, #22d3ee, #34d399, transparent);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.7);
+      animation: beamSlide 1.6s ease-in-out infinite;
+    }
+    @keyframes beamSlide {
+      0% { transform: translateX(0); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateX(200vw); opacity: 0; }
+    }
+
+    /* 8. Orbiting Light Nodes */
+    .fx-orbit {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 260px;
+      height: 260px;
+      margin: -130px 0 0 -130px;
+      border-radius: 50%;
+      border: 1px dashed rgba(129, 140, 248, 0.35);
+      animation: orbitSpin 3.6s linear infinite;
+    }
+    .fx-orbit::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      margin-left: -7px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 16px #38bdf8;
+    }
+    @keyframes orbitSpin {
+      0% { transform: rotate(0deg) scale(0.92); opacity: 0.2; }
+      50% { opacity: 0.95; }
+      100% { transform: rotate(360deg) scale(1.06); opacity: 0.2; }
+    }
+
+    /* 9. Vertical Rain / Data Drops */
+    .fx-drop {
+      position: absolute;
+      top: -60px;
+      width: 2px;
+      height: 46px;
+      background: linear-gradient(180deg, transparent, rgba(251, 113, 133, 0.85));
+      animation: dropFall 1.35s linear infinite;
+    }
+    @keyframes dropFall {
+      0% { transform: translateY(-60px); opacity: 0; }
+      25% { opacity: 0.9; }
+      100% { transform: translateY(108vh); opacity: 0; }
+    }
+
+    /* 10. Corner Prism Bursts */
+    .fx-prism {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 28px;
+      border: 2px solid rgba(192, 132, 252, 0.65);
+      box-shadow: inset 0 0 20px rgba(192, 132, 252, 0.25);
+      animation: prismPulse 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes prismPulse {
+      0% { transform: scale(0.82) rotate(0deg); opacity: 0.35; }
+      100% { transform: scale(1.25) rotate(24deg); opacity: 0.85; }
+    }
+
+    /* Main Player Card */
     .box {
+      position: relative;
+      z-index: 10;
       width: 100%;
       max-width: 430px;
-      background: rgba(15, 23, 48, 0.94);
+      background: rgba(15, 23, 48, 0.92);
       border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 20px;
       padding: 20px;
@@ -102,7 +305,7 @@
     }
     .center {
       text-align: center;
-      padding: 10px 4px;
+      padding: 12px 4px;
     }
     .big {
       font-size: 54px;
@@ -128,151 +331,33 @@
     }
     .verdict-right {
       color: #34d399;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: 0.3px;
     }
     .verdict-wrong {
       color: #fb7185;
-      font-size: 22px;
+      font-size: 24px;
       font-weight: 900;
       letter-spacing: 0.3px;
     }
-
-    /* Silent Articulated Character Stage */
-    .stage {
-      width: 170px;
-      height: 156px;
-      margin: 8px auto 12px;
-      border-radius: 18px;
-      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.16), rgba(7, 13, 29, 0.92) 78%);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .stage.right-mood {
-      border-color: rgba(52, 211, 153, 0.55);
-      background: radial-gradient(circle at 50% 35%, rgba(52, 211, 153, 0.2), rgba(7, 13, 29, 0.94) 80%);
-    }
-    .stage.wrong-mood {
-      border-color: rgba(251, 113, 133, 0.55);
-      background: radial-gradient(circle at 50% 35%, rgba(251, 113, 133, 0.2), rgba(7, 13, 29, 0.94) 80%);
-    }
-    .char-svg {
-      width: 136px;
-      height: 124px;
-      overflow: visible;
-    }
-    .char-tag {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
+    .fx-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
       color: #cbd5e1;
-      margin-top: 2px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
-
-    /* Limb Animations (Silent, No Audio) */
-    .pivot-left-arm {
-      transform-box: fill-box;
-      transform-origin: 85% 20%;
-    }
-    .pivot-right-arm {
-      transform-box: fill-box;
-      transform-origin: 15% 20%;
-    }
-    .pivot-left-leg {
-      transform-box: fill-box;
-      transform-origin: 50% 10%;
-    }
-    .pivot-right-leg {
-      transform-box: fill-box;
-      transform-origin: 50% 10%;
-    }
-    .pivot-head {
-      transform-box: fill-box;
-      transform-origin: 50% 85%;
-    }
-
-    .anim-happy .pivot-left-arm {
-      animation: armWaveLeft 0.7s ease-in-out infinite alternate;
-    }
-    .anim-happy .pivot-right-arm {
-      animation: armWaveRight 0.7s ease-in-out infinite alternate;
-    }
-    .anim-happy .pivot-left-leg {
-      animation: legStepA 0.55s ease-in-out infinite alternate;
-    }
-    .anim-happy .pivot-right-leg {
-      animation: legStepB 0.55s ease-in-out infinite alternate;
-    }
-    .anim-happy .pivot-head {
-      animation: headCheer 0.7s ease-in-out infinite alternate;
-    }
-
-    .anim-sad .pivot-left-arm {
-      animation: armSadLeft 1.1s ease-in-out infinite alternate;
-    }
-    .anim-sad .pivot-right-arm {
-      animation: armSadRight 1.1s ease-in-out infinite alternate;
-    }
-    .anim-sad .pivot-left-leg {
-      animation: legSad 1.1s ease-in-out infinite alternate;
-    }
-    .anim-sad .pivot-right-leg {
-      animation: legSad 1.1s ease-in-out infinite alternate;
-    }
-    .anim-sad .pivot-head {
-      animation: headDroop 1.1s ease-in-out infinite alternate;
-    }
-
-    @keyframes armWaveLeft {
-      0% { transform: rotate(15deg); }
-      100% { transform: rotate(-55deg); }
-    }
-    @keyframes armWaveRight {
-      0% { transform: rotate(-15deg); }
-      100% { transform: rotate(55deg); }
-    }
-    @keyframes legStepA {
-      0% { transform: translateY(0px) rotate(6deg); }
-      100% { transform: translateY(-6px) rotate(-14deg); }
-    }
-    @keyframes legStepB {
-      0% { transform: translateY(-6px) rotate(14deg); }
-      100% { transform: translateY(0px) rotate(-6deg); }
-    }
-    @keyframes headCheer {
-      0% { transform: rotate(-5deg) translateY(0px); }
-      100% { transform: rotate(5deg) translateY(-3px); }
-    }
-    @keyframes armSadLeft {
-      0% { transform: rotate(22deg); }
-      100% { transform: rotate(36deg); }
-    }
-    @keyframes armSadRight {
-      0% { transform: rotate(-22deg); }
-      100% { transform: rotate(-36deg); }
-    }
-    @keyframes legSad {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(4deg); }
-    }
-    @keyframes headDroop {
-      0% { transform: rotate(0deg) translateY(0px); }
-      100% { transform: rotate(7deg) translateY(4px); }
-    }
-
     .ans-box {
       background: #070d1d;
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 12px;
       padding: 12px 14px;
-      margin: 12px 0;
+      margin: 14px 0;
       text-align: left;
       font-size: 13px;
     }
@@ -296,6 +381,8 @@
   </style>
 </head>
 <body>
+  <div id="fxLayer" aria-hidden="true"></div>
+
   <div class="box">
     <div class="topbar">
       <span class="brand">MindRush Player</span>
@@ -344,13 +431,9 @@
 
     <!-- RESULT -->
     <div id="viewResult" class="center" style="display:none;">
-      <div id="stageBox" class="stage">
-        <div id="characterSlot"></div>
-        <div id="charLabel" class="char-tag">PANDA MASCOT</div>
-      </div>
-
       <div id="resTitle" class="verdict-right"></div>
-      <p id="resSub" class="muted" style="margin:4px 0 0;font-weight:700;"></p>
+      <div id="fxNameBadge" class="fx-badge">Full-Screen FX</div>
+      <p id="resSub" class="muted" style="margin:8px 0 0;font-weight:700;"></p>
 
       <div class="ans-box">
         <div class="ans-row">
@@ -377,35 +460,18 @@
     const urlPin = new URLSearchParams(window.location.search).get("room");
     const playerId = "p_" + Math.random().toString(36).slice(2, 9);
 
-    const CHARACTERS = [
-      {
-        name: "Panda Buddy",
-        primary: "#ffffff",
-        dark: "#1e293b",
-        accent: "#38bdf8",
-        belly: "#f1f5f9"
-      },
-      {
-        name: "Minty Panda",
-        primary: "#ecfdf5",
-        dark: "#0f172a",
-        accent: "#10b981",
-        belly: "#d1fae5"
-      },
-      {
-        name: "Berry Panda",
-        primary: "#fdf4ff",
-        dark: "#1e1b4b",
-        accent: "#c084fc",
-        belly: "#fae8ff"
-      },
-      {
-        name: "Sunny Panda",
-        primary: "#fffbeb",
-        dark: "#27272a",
-        accent: "#fbbf24",
-        belly: "#fef3c7"
-      }
+    const FX_COUNT = 10;
+    const FX_NAMES = [
+      "Sky Dragon",
+      "Star Comets",
+      "Neon Pulse Rings",
+      "Rising Orbs",
+      "Aurora Sweep",
+      "Golden Sparks",
+      "Laser Beams",
+      "Orbit Nodes",
+      "Crimson Drops",
+      "Prism Frame"
     ];
 
     let roomPin = "";
@@ -414,70 +480,116 @@
     let renderedQ = -1;
     let answeredQ = -1;
     let pickedIdx = null;
+    let lastFxKey = "";
     let timer = null;
 
     if (urlPin) document.getElementById("pinInput").value = urlPin.trim();
 
+    // Builds a shuffled cycle of 0..9 without immediate back-to-back repeats (supports 40-50+ questions)
+    function pickFxIndexForQuestion(qIdx) {
+      const q = Math.max(0, Number(qIdx) || 0);
+      const bucket = Math.floor(q / FX_COUNT);
+      const pos = q % FX_COUNT;
+      const base = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      const step = (bucket * 3 + 1) % FX_COUNT;
+      const order = [];
+      for (let i = 0; i < FX_COUNT; i++) {
+        order.push(base[(i * step + bucket) % FX_COUNT]);
+      }
+      let chosen = order[pos];
+      if (pos === 0 && bucket > 0) {
+        const prevOrder = [];
+        const prevStep = ((bucket - 1) * 3 + 1) % FX_COUNT;
+        for (let i = 0; i < FX_COUNT; i++) {
+          prevOrder.push(base[(i * prevStep + (bucket - 1)) % FX_COUNT]);
+        }
+        if (chosen === prevOrder[FX_COUNT - 1]) {
+          chosen = (chosen + 1) % FX_COUNT;
+        }
+      }
+      return chosen;
+    }
+
+    function clearFullScreenFx() {
+      const fx = document.getElementById("fxLayer");
+      fx.classList.remove("active");
+      fx.innerHTML = "";
+      lastFxKey = "";
+    }
+
+    function triggerFullScreenFx(qIdx, isRight) {
+      const fx = document.getElementById("fxLayer");
+      const badge = document.getElementById("fxNameBadge");
+      const fxId = pickFxIndexForQuestion(qIdx);
+      const key = `${qIdx}_${fxId}_${isRight ? "R" : "W"}`;
+
+      badge.textContent = `FX: ${FX_NAMES[fxId]}`;
+      fx.classList.add("active");
+
+      if (lastFxKey === key) return;
+      lastFxKey = key;
+
+      const c1 = isRight ? "#34d399" : "#fb7185";
+      const c2 = isRight ? "#38bdf8" : "#c084fc";
+      let html = "";
+
+      if (fxId === 0) {
+        html = `
+          <svg class="fx-dragon" viewBox="0 0 220 130" aria-hidden="true">
+            <path d="M22 72 Q65 44 115 62 T196 58" fill="none" stroke="${c2}" stroke-width="11" stroke-linecap="round" />
+            <circle cx="198" cy="58" r="14" fill="${c1}" />
+            <polygon points="210,54 220,58 210,62" fill="#fbbf24" />
+            <circle cx="202" cy="54" r="3" fill="#050814" />
+            <path class="wing" d="M92 58 L72 14 L126 48 Z" fill="${c1}" opacity="0.9" />
+            <polygon points="48,66 34,54 58,62" fill="#fbbf24" />
+            <polygon points="86,56 74,44 96,52" fill="#fbbf24" />
+            <polygon points="128,58 118,46 138,54" fill="#fbbf24" />
+          </svg>
+        `;
+      } else if (fxId === 1) {
+        for (let i = 0; i < 6; i++) {
+          html += `<div class="fx-comet" style="top:${8 + i * 14}%;animation-delay:${i * 0.25}s;"></div>`;
+        }
+      } else if (fxId === 2) {
+        for (let i = 0; i < 3; i++) {
+          html += `<div class="fx-ring" style="border-color:${i % 2 === 0 ? c1 : c2};animation-delay:${i * 0.55}s;"></div>`;
+        }
+      } else if (fxId === 3) {
+        for (let i = 0; i < 9; i++) {
+          const sz = 14 + (i % 4) * 8;
+          html += `<div class="fx-orb" style="left:${8 + i * 10}%;width:${sz}px;height:${sz}px;animation-delay:${i * 0.28}s;"></div>`;
+        }
+      } else if (fxId === 4) {
+        html = `<div class="fx-aurora"></div>`;
+      } else if (fxId === 5) {
+        for (let i = 0; i < 8; i++) {
+          html += `<div class="fx-spark" style="left:${10 + i * 11}%;top:${30 + (i % 3) * 18}%;border-color:${i % 2 === 0 ? "#fbbf24" : c1};animation-delay:${i * 0.22}s;"></div>`;
+        }
+      } else if (fxId === 6) {
+        for (let i = 0; i < 4; i++) {
+          html += `<div class="fx-beam" style="top:${20 + i * 20}%;animation-delay:${i * 0.32}s;"></div>`;
+        }
+      } else if (fxId === 7) {
+        html = `<div class="fx-orbit"></div><div class="fx-orbit" style="width:180px;height:180px;margin:-90px 0 0 -90px;animation-direction:reverse;animation-duration:2.5s;"></div>`;
+      } else if (fxId === 8) {
+        for (let i = 0; i < 12; i++) {
+          html += `<div class="fx-drop" style="left:${5 + i * 8}%;animation-delay:${(i % 5) * 0.24}s;"></div>`;
+        }
+      } else {
+        html = `
+          <div class="fx-prism" style="top:10%;left:8%;border-color:${c2};"></div>
+          <div class="fx-prism" style="bottom:10%;right:8%;border-color:${c1};animation-delay:0.7s;"></div>
+        `;
+      }
+
+      fx.innerHTML = html;
+    }
+
     function showOnly(id) {
+      if (id !== "viewResult") clearFullScreenFx();
       ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(v => {
         document.getElementById(v).style.display = (v === id) ? "block" : "none";
       });
-    }
-
-    function renderAnimatedCharacter(qIndex, isRight) {
-      const idx = Math.abs(Number(qIndex) || 0) % CHARACTERS.length;
-      const c = CHARACTERS[idx];
-      const moodClass = isRight ? "anim-happy" : "anim-sad";
-      const stageBox = document.getElementById("stageBox");
-      const slot = document.getElementById("characterSlot");
-      const label = document.getElementById("charLabel");
-
-      stageBox.className = "stage " + (isRight ? "right-mood" : "wrong-mood");
-      label.textContent = c.name + " • Round " + ((Number(qIndex) || 0) + 1);
-
-      const mouthPath = isRight
-        ? "M 54 34 Q 60 40 66 34"
-        : "M 54 37 Q 60 32 66 37";
-
-      slot.innerHTML = `
-        <svg class="char-svg ${moodClass}" viewBox="0 0 120 112" aria-hidden="true">
-          <!-- Left Leg -->
-          <g class="pivot-left-leg">
-            <rect x="42" y="76" width="12" height="22" rx="6" fill="${c.dark}" />
-            <ellipse cx="47" cy="98" rx="9" ry="5" fill="${c.accent}" />
-          </g>
-          <!-- Right Leg -->
-          <g class="pivot-right-leg">
-            <rect x="66" y="76" width="12" height="22" rx="6" fill="${c.dark}" />
-            <ellipse cx="73" cy="98" rx="9" ry="5" fill="${c.accent}" />
-          </g>
-          <!-- Left Arm -->
-          <g class="pivot-left-arm">
-            <rect x="25" y="50" width="15" height="24" rx="7.5" fill="${c.dark}" />
-            <circle cx="32" cy="74" r="7" fill="${c.accent}" />
-          </g>
-          <!-- Right Arm -->
-          <g class="pivot-right-arm">
-            <rect x="80" y="50" width="15" height="24" rx="7.5" fill="${c.dark}" />
-            <circle cx="88" cy="74" r="7" fill="${c.accent}" />
-          </g>
-          <!-- Torso -->
-          <ellipse cx="60" cy="64" rx="22" ry="20" fill="${c.primary}" stroke="${c.dark}" stroke-width="2.5" />
-          <ellipse cx="60" cy="66" rx="13" ry="12" fill="${c.belly}" />
-          <!-- Head -->
-          <g class="pivot-head">
-            <circle cx="38" cy="18" r="10" fill="${c.dark}" />
-            <circle cx="82" cy="18" r="10" fill="${c.dark}" />
-            <circle cx="60" cy="30" r="21" fill="${c.primary}" stroke="${c.dark}" stroke-width="2.5" />
-            <ellipse cx="51" cy="29" rx="5.5" ry="6.5" transform="rotate(-14 51 29)" fill="${c.dark}" />
-            <ellipse cx="69" cy="29" rx="5.5" ry="6.5" transform="rotate(14 69 29)" fill="${c.dark}" />
-            <circle cx="51" cy="28" r="2.2" fill="#ffffff" />
-            <circle cx="69" cy="28" r="2.2" fill="#ffffff" />
-            <ellipse cx="60" cy="33" rx="3.5" ry="2.3" fill="${c.dark}" />
-            <path d="${mouthPath}" fill="none" stroke="${c.dark}" stroke-width="2.4" stroke-linecap="round" />
-          </g>
-        </svg>
-      `;
     }
 
     function getRightAnswerText(qObj, opts) {
@@ -645,7 +757,7 @@
               document.getElementById("resSub").textContent = "Time Up (+0 points)";
             }
 
-            renderAnimatedCharacter(st.qIndex, isRight);
+            triggerFullScreenFx(st.qIndex, isRight);
           }
         } catch (e) {
           dbgEl.textContent = "Status: Poll error - " + e.message;
