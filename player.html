@@ -12,8 +12,8 @@
       min-height: 100vh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 85% 12%, rgba(168, 85, 247, 0.16), transparent 42%),
+        radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 82% 14%, rgba(168, 85, 247, 0.18), transparent 45%),
         linear-gradient(180deg, #050814 0%, #091024 60%, #050814 100%);
       color: #f8fafc;
       display: flex;
@@ -23,11 +23,11 @@
     .box {
       width: 100%;
       max-width: 430px;
-      background: rgba(15, 23, 48, 0.92);
+      background: rgba(15, 23, 48, 0.94);
       border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 18px;
+      border-radius: 20px;
       padding: 20px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.08);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.7), 0 0 26px rgba(56, 189, 248, 0.08);
     }
     .topbar {
       display: flex;
@@ -79,9 +79,6 @@
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
     }
-    button.main-btn:active {
-      transform: scale(0.99);
-    }
     .opt-btn {
       width: 100%;
       text-align: left;
@@ -95,20 +92,17 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .opt-btn:hover:not(:disabled) {
-      border-color: #38bdf8;
-    }
     .opt-btn.selected {
       border-color: #22d3ee;
-      background: linear-gradient(135deg, rgba(14, 116, 144, 0.85), rgba(30, 58, 138, 0.85));
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.9), rgba(30, 58, 138, 0.9));
     }
     .opt-btn:disabled {
-      opacity: 0.65;
+      opacity: 0.72;
       cursor: not-allowed;
     }
     .center {
       text-align: center;
-      padding: 12px 4px;
+      padding: 10px 4px;
     }
     .big {
       font-size: 54px;
@@ -144,12 +138,141 @@
       font-weight: 900;
       letter-spacing: 0.3px;
     }
+
+    /* Silent Articulated Character Stage */
+    .stage {
+      width: 170px;
+      height: 156px;
+      margin: 8px auto 12px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.16), rgba(7, 13, 29, 0.92) 78%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .stage.right-mood {
+      border-color: rgba(52, 211, 153, 0.55);
+      background: radial-gradient(circle at 50% 35%, rgba(52, 211, 153, 0.2), rgba(7, 13, 29, 0.94) 80%);
+    }
+    .stage.wrong-mood {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: radial-gradient(circle at 50% 35%, rgba(251, 113, 133, 0.2), rgba(7, 13, 29, 0.94) 80%);
+    }
+    .char-svg {
+      width: 136px;
+      height: 124px;
+      overflow: visible;
+    }
+    .char-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    /* Limb Animations (Silent, No Audio) */
+    .pivot-left-arm {
+      transform-box: fill-box;
+      transform-origin: 85% 20%;
+    }
+    .pivot-right-arm {
+      transform-box: fill-box;
+      transform-origin: 15% 20%;
+    }
+    .pivot-left-leg {
+      transform-box: fill-box;
+      transform-origin: 50% 10%;
+    }
+    .pivot-right-leg {
+      transform-box: fill-box;
+      transform-origin: 50% 10%;
+    }
+    .pivot-head {
+      transform-box: fill-box;
+      transform-origin: 50% 85%;
+    }
+
+    .anim-happy .pivot-left-arm {
+      animation: armWaveLeft 0.7s ease-in-out infinite alternate;
+    }
+    .anim-happy .pivot-right-arm {
+      animation: armWaveRight 0.7s ease-in-out infinite alternate;
+    }
+    .anim-happy .pivot-left-leg {
+      animation: legStepA 0.55s ease-in-out infinite alternate;
+    }
+    .anim-happy .pivot-right-leg {
+      animation: legStepB 0.55s ease-in-out infinite alternate;
+    }
+    .anim-happy .pivot-head {
+      animation: headCheer 0.7s ease-in-out infinite alternate;
+    }
+
+    .anim-sad .pivot-left-arm {
+      animation: armSadLeft 1.1s ease-in-out infinite alternate;
+    }
+    .anim-sad .pivot-right-arm {
+      animation: armSadRight 1.1s ease-in-out infinite alternate;
+    }
+    .anim-sad .pivot-left-leg {
+      animation: legSad 1.1s ease-in-out infinite alternate;
+    }
+    .anim-sad .pivot-right-leg {
+      animation: legSad 1.1s ease-in-out infinite alternate;
+    }
+    .anim-sad .pivot-head {
+      animation: headDroop 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes armWaveLeft {
+      0% { transform: rotate(15deg); }
+      100% { transform: rotate(-55deg); }
+    }
+    @keyframes armWaveRight {
+      0% { transform: rotate(-15deg); }
+      100% { transform: rotate(55deg); }
+    }
+    @keyframes legStepA {
+      0% { transform: translateY(0px) rotate(6deg); }
+      100% { transform: translateY(-6px) rotate(-14deg); }
+    }
+    @keyframes legStepB {
+      0% { transform: translateY(-6px) rotate(14deg); }
+      100% { transform: translateY(0px) rotate(-6deg); }
+    }
+    @keyframes headCheer {
+      0% { transform: rotate(-5deg) translateY(0px); }
+      100% { transform: rotate(5deg) translateY(-3px); }
+    }
+    @keyframes armSadLeft {
+      0% { transform: rotate(22deg); }
+      100% { transform: rotate(36deg); }
+    }
+    @keyframes armSadRight {
+      0% { transform: rotate(-22deg); }
+      100% { transform: rotate(-36deg); }
+    }
+    @keyframes legSad {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(4deg); }
+    }
+    @keyframes headDroop {
+      0% { transform: rotate(0deg) translateY(0px); }
+      100% { transform: rotate(7deg) translateY(4px); }
+    }
+
     .ans-box {
       background: #070d1d;
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 12px;
       padding: 12px 14px;
-      margin: 14px 0;
+      margin: 12px 0;
       text-align: left;
       font-size: 13px;
     }
@@ -221,8 +344,13 @@
 
     <!-- RESULT -->
     <div id="viewResult" class="center" style="display:none;">
+      <div id="stageBox" class="stage">
+        <div id="characterSlot"></div>
+        <div id="charLabel" class="char-tag">PANDA MASCOT</div>
+      </div>
+
       <div id="resTitle" class="verdict-right"></div>
-      <p id="resSub" class="muted" style="margin:6px 0 0;font-weight:700;"></p>
+      <p id="resSub" class="muted" style="margin:4px 0 0;font-weight:700;"></p>
 
       <div class="ans-box">
         <div class="ans-row">
@@ -249,6 +377,37 @@
     const urlPin = new URLSearchParams(window.location.search).get("room");
     const playerId = "p_" + Math.random().toString(36).slice(2, 9);
 
+    const CHARACTERS = [
+      {
+        name: "Panda Buddy",
+        primary: "#ffffff",
+        dark: "#1e293b",
+        accent: "#38bdf8",
+        belly: "#f1f5f9"
+      },
+      {
+        name: "Minty Panda",
+        primary: "#ecfdf5",
+        dark: "#0f172a",
+        accent: "#10b981",
+        belly: "#d1fae5"
+      },
+      {
+        name: "Berry Panda",
+        primary: "#fdf4ff",
+        dark: "#1e1b4b",
+        accent: "#c084fc",
+        belly: "#fae8ff"
+      },
+      {
+        name: "Sunny Panda",
+        primary: "#fffbeb",
+        dark: "#27272a",
+        accent: "#fbbf24",
+        belly: "#fef3c7"
+      }
+    ];
+
     let roomPin = "";
     let playerName = "";
     let currentOptions = [];
@@ -263,6 +422,62 @@
       ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(v => {
         document.getElementById(v).style.display = (v === id) ? "block" : "none";
       });
+    }
+
+    function renderAnimatedCharacter(qIndex, isRight) {
+      const idx = Math.abs(Number(qIndex) || 0) % CHARACTERS.length;
+      const c = CHARACTERS[idx];
+      const moodClass = isRight ? "anim-happy" : "anim-sad";
+      const stageBox = document.getElementById("stageBox");
+      const slot = document.getElementById("characterSlot");
+      const label = document.getElementById("charLabel");
+
+      stageBox.className = "stage " + (isRight ? "right-mood" : "wrong-mood");
+      label.textContent = c.name + " • Round " + ((Number(qIndex) || 0) + 1);
+
+      const mouthPath = isRight
+        ? "M 54 34 Q 60 40 66 34"
+        : "M 54 37 Q 60 32 66 37";
+
+      slot.innerHTML = `
+        <svg class="char-svg ${moodClass}" viewBox="0 0 120 112" aria-hidden="true">
+          <!-- Left Leg -->
+          <g class="pivot-left-leg">
+            <rect x="42" y="76" width="12" height="22" rx="6" fill="${c.dark}" />
+            <ellipse cx="47" cy="98" rx="9" ry="5" fill="${c.accent}" />
+          </g>
+          <!-- Right Leg -->
+          <g class="pivot-right-leg">
+            <rect x="66" y="76" width="12" height="22" rx="6" fill="${c.dark}" />
+            <ellipse cx="73" cy="98" rx="9" ry="5" fill="${c.accent}" />
+          </g>
+          <!-- Left Arm -->
+          <g class="pivot-left-arm">
+            <rect x="25" y="50" width="15" height="24" rx="7.5" fill="${c.dark}" />
+            <circle cx="32" cy="74" r="7" fill="${c.accent}" />
+          </g>
+          <!-- Right Arm -->
+          <g class="pivot-right-arm">
+            <rect x="80" y="50" width="15" height="24" rx="7.5" fill="${c.dark}" />
+            <circle cx="88" cy="74" r="7" fill="${c.accent}" />
+          </g>
+          <!-- Torso -->
+          <ellipse cx="60" cy="64" rx="22" ry="20" fill="${c.primary}" stroke="${c.dark}" stroke-width="2.5" />
+          <ellipse cx="60" cy="66" rx="13" ry="12" fill="${c.belly}" />
+          <!-- Head -->
+          <g class="pivot-head">
+            <circle cx="38" cy="18" r="10" fill="${c.dark}" />
+            <circle cx="82" cy="18" r="10" fill="${c.dark}" />
+            <circle cx="60" cy="30" r="21" fill="${c.primary}" stroke="${c.dark}" stroke-width="2.5" />
+            <ellipse cx="51" cy="29" rx="5.5" ry="6.5" transform="rotate(-14 51 29)" fill="${c.dark}" />
+            <ellipse cx="69" cy="29" rx="5.5" ry="6.5" transform="rotate(14 69 29)" fill="${c.dark}" />
+            <circle cx="51" cy="28" r="2.2" fill="#ffffff" />
+            <circle cx="69" cy="28" r="2.2" fill="#ffffff" />
+            <ellipse cx="60" cy="33" rx="3.5" ry="2.3" fill="${c.dark}" />
+            <path d="${mouthPath}" fill="none" stroke="${c.dark}" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+        </svg>
+      `;
     }
 
     function getRightAnswerText(qObj, opts) {
@@ -405,24 +620,32 @@
             document.getElementById("resRightAns").textContent = getRightAnswerText(st.question, currentOptions);
 
             const titleEl = document.getElementById("resTitle");
+            let isRight = false;
+
             if (st.phase === "finished") {
+              isRight = score > 0;
               titleEl.className = "verdict-right";
               titleEl.textContent = "Quiz Completed!";
               document.getElementById("resSub").textContent = `Final Score: ${score} pts`;
             } else if (me && me.lastAnswerQ === st.qIndex) {
               if (me.lastCorrect) {
+                isRight = true;
                 titleEl.className = "verdict-right";
                 titleEl.textContent = "Right Answer";
               } else {
+                isRight = false;
                 titleEl.className = "verdict-wrong";
                 titleEl.textContent = "Wrong Answer";
               }
               document.getElementById("resSub").textContent = `+${me.lastEarned || 0} points`;
             } else {
+              isRight = false;
               titleEl.className = "verdict-wrong";
               titleEl.textContent = "Wrong Answer";
               document.getElementById("resSub").textContent = "Time Up (+0 points)";
             }
+
+            renderAnimatedCharacter(st.qIndex, isRight);
           }
         } catch (e) {
           dbgEl.textContent = "Status: Poll error - " + e.message;
