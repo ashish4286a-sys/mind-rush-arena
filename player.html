@@ -10,8 +10,11 @@
       margin: 0;
       padding: 16px;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #0b1120;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(168, 85, 247, 0.16), transparent 42%),
+        linear-gradient(180deg, #050814 0%, #091024 60%, #050814 100%);
       color: #f8fafc;
       display: flex;
       justify-content: center;
@@ -19,11 +22,12 @@
     }
     .box {
       width: 100%;
-      max-width: 420px;
-      background: #111827;
-      border: 1px solid #334155;
-      border-radius: 14px;
-      padding: 18px;
+      max-width: 430px;
+      background: rgba(15, 23, 48, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.08);
     }
     .topbar {
       display: flex;
@@ -31,66 +35,156 @@
       align-items: center;
       font-size: 13px;
       padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid #1e293b;
+      margin-bottom: 16px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
     }
-    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
+    .brand {
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #93c5fd;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
     input {
       width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #020617;
-      color: #fff;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid #334155;
+      background: #060b19;
+      color: #ffffff;
       font-size: 15px;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
     button.main-btn {
       width: 100%;
-      padding: 12px;
+      padding: 13px;
       border: 0;
-      border-radius: 10px;
-      background: #10b981;
-      color: #020617;
-      font-weight: 800;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      color: #031114;
+      font-weight: 900;
       font-size: 15px;
       cursor: pointer;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+    button.main-btn:active {
+      transform: scale(0.99);
     }
     .opt-btn {
       width: 100%;
       text-align: left;
-      padding: 13px;
+      padding: 13px 14px;
       margin-bottom: 10px;
-      border-radius: 10px;
-      border: 1px solid #6366f1;
-      background: #1e1b4b;
-      color: #fff;
+      border-radius: 12px;
+      border: 1px solid rgba(129, 140, 248, 0.55);
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.95), rgba(15, 23, 42, 0.95));
+      color: #f8fafc;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    .opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .center { text-align: center; padding: 16px 4px; }
-    .big { font-size: 52px; font-weight: 900; color: #fbbf24; margin: 10px 0; }
-    .muted { color: #94a3b8; font-size: 13px; }
-    .err { color: #f87171; font-size: 13px; margin-bottom: 10px; }
-    .ok { color: #34d399; font-size: 13px; font-weight: 700; }
-    .dbg { margin-top: 12px; font-size: 11px; color: #64748b; text-align: center; }
+    .opt-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+    }
+    .opt-btn.selected {
+      border-color: #22d3ee;
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.85), rgba(30, 58, 138, 0.85));
+    }
+    .opt-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .center {
+      text-align: center;
+      padding: 12px 4px;
+    }
+    .big {
+      font-size: 54px;
+      font-weight: 900;
+      color: #38bdf8;
+      margin: 10px 0;
+      text-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+    .muted {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+    .err {
+      color: #fda4af;
+      font-size: 13px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .ok {
+      color: #34d399;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .verdict-right {
+      color: #34d399;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .verdict-wrong {
+      color: #fb7185;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .ans-box {
+      background: #070d1d;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px 0;
+      text-align: left;
+      font-size: 13px;
+    }
+    .ans-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+    }
+    .ans-row + .ans-row {
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      margin-top: 4px;
+      padding-top: 9px;
+    }
+    .dbg {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
   <div class="box">
     <div class="topbar">
-      <strong>MindRush Player</strong>
+      <span class="brand">MindRush Player</span>
       <span>
-        Rank: <strong id="rankVal" style="color:#fbbf24">#—</strong> |
-        Score: <strong id="scoreVal" style="color:#34d399">0</strong>
+        Rank: <strong id="rankVal" style="color:#fbbf24;">#—</strong> |
+        Score: <strong id="scoreVal" style="color:#34d399;">0</strong>
       </span>
     </div>
 
     <!-- JOIN -->
     <div id="viewJoin">
-      <h2 style="margin:0 0 6px;font-size:20px;">Join Quiz</h2>
+      <h2 style="margin:0 0 6px;font-size:21px;">Join Quiz</h2>
       <p class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
       <label>Room PIN</label>
       <input id="pinInput" type="text" maxlength="6" placeholder="e.g. 941666" />
@@ -103,7 +197,7 @@
     <!-- WAITING -->
     <div id="viewWait" class="center" style="display:none;">
       <div class="ok">JOINED</div>
-      <h2 id="waitName" style="margin:8px 0;"></h2>
+      <h2 id="waitName" style="margin:8px 0;color:#38bdf8;"></h2>
       <p class="muted">Laptop par <strong>Start Quiz</strong> dabane ka intezar karo...</p>
     </div>
 
@@ -127,11 +221,23 @@
 
     <!-- RESULT -->
     <div id="viewResult" class="center" style="display:none;">
-      <h2 id="resTitle" style="margin:0 0 8px;"></h2>
-      <p id="resSub" class="muted" style="margin:0 0 14px;"></p>
+      <div id="resTitle" class="verdict-right"></div>
+      <p id="resSub" class="muted" style="margin:6px 0 0;font-weight:700;"></p>
+
+      <div class="ans-box">
+        <div class="ans-row">
+          <span class="muted">Your Answer</span>
+          <strong id="resYourAns" style="color:#38bdf8;text-align:right;">Not Answered</strong>
+        </div>
+        <div class="ans-row">
+          <span class="muted">Right Answer</span>
+          <strong id="resRightAns" style="color:#34d399;text-align:right;">—</strong>
+        </div>
+      </div>
+
       <div style="font-size:15px;">
-        Rank: <strong id="resRank" style="color:#fbbf24">#—</strong> |
-        Total Score: <strong id="resScore" style="color:#34d399">0</strong>
+        Rank: <strong id="resRank" style="color:#fbbf24;">#—</strong> |
+        Total Score: <strong id="resScore" style="color:#34d399;">0</strong>
       </div>
     </div>
 
@@ -145,8 +251,10 @@
 
     let roomPin = "";
     let playerName = "";
+    let currentOptions = [];
     let renderedQ = -1;
     let answeredQ = -1;
+    let pickedIdx = null;
     let timer = null;
 
     if (urlPin) document.getElementById("pinInput").value = urlPin.trim();
@@ -155,6 +263,24 @@
       ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(v => {
         document.getElementById(v).style.display = (v === id) ? "block" : "none";
       });
+    }
+
+    function getRightAnswerText(qObj, opts) {
+      if (!qObj) return "—";
+      if (typeof qObj.correctAnswer === "string" && qObj.correctAnswer.trim()) {
+        return qObj.correctAnswer.trim();
+      }
+      const letters = ["A", "B", "C", "D"];
+      if (typeof qObj.answerIndex === "number" && opts[qObj.answerIndex] != null) {
+        return `${letters[qObj.answerIndex] || ""}. ${opts[qObj.answerIndex]}`;
+      }
+      if (typeof qObj.correct === "number" && opts[qObj.correct] != null) {
+        return `${letters[qObj.correct] || ""}. ${opts[qObj.correct]}`;
+      }
+      if (typeof qObj.answer === "string" && qObj.answer.trim()) {
+        return qObj.answer.trim();
+      }
+      return "—";
     }
 
     document.getElementById("joinBtn").addEventListener("click", async () => {
@@ -199,8 +325,12 @@
     async function pickOption(idx, qIdx) {
       if (answeredQ === qIdx) return;
       answeredQ = qIdx;
+      pickedIdx = idx;
       document.getElementById("lockMsg").style.display = "block";
-      document.querySelectorAll(".opt-btn").forEach(b => (b.disabled = true));
+      document.querySelectorAll(".opt-btn").forEach((b, i) => {
+        b.disabled = true;
+        if (i === idx) b.classList.add("selected");
+      });
       try {
         await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, {
           method: "PATCH",
@@ -245,6 +375,7 @@
             document.getElementById("prepQInfo").textContent = `Question ${(st.qIndex || 0) + 1} of ${st.totalQuestions || 10}`;
           } else if (st.phase === "question" && st.question) {
             showOnly("viewQuestion");
+            currentOptions = Array.isArray(st.question.options) ? st.question.options : [];
             document.getElementById("qNumLabel").textContent = `Question ${(st.qIndex || 0) + 1} / ${st.totalQuestions || 10}`;
             document.getElementById("qSec").textContent = `${st.countdown ?? 15}s`;
             document.getElementById("qText").textContent = st.question.q;
@@ -252,23 +383,45 @@
             if (renderedQ !== st.qIndex) {
               renderedQ = st.qIndex;
               answeredQ = -1;
+              pickedIdx = null;
               document.getElementById("lockMsg").style.display = "none";
               const letters = ["A", "B", "C", "D"];
-              document.getElementById("optsWrap").innerHTML = st.question.options.map((opt, i) =>
+              document.getElementById("optsWrap").innerHTML = currentOptions.map((opt, i) =>
                 `<button type="button" class="opt-btn" onclick="pickOption(${i}, ${st.qIndex})">${letters[i]}. ${opt}</button>`
               ).join("");
             }
           } else if (st.phase === "reveal" || st.phase === "finished") {
             showOnly("viewResult");
+            const letters = ["A", "B", "C", "D"];
+            const chosenIndex = (typeof pickedIdx === "number")
+              ? pickedIdx
+              : (me && me.lastAnswerQ === st.qIndex && typeof me.lastChoice === "number" ? me.lastChoice : null);
+
+            const yourAnsText = (typeof chosenIndex === "number" && currentOptions[chosenIndex] != null)
+              ? `${letters[chosenIndex]}. ${currentOptions[chosenIndex]}`
+              : "Not Answered";
+
+            document.getElementById("resYourAns").textContent = yourAnsText;
+            document.getElementById("resRightAns").textContent = getRightAnswerText(st.question, currentOptions);
+
+            const titleEl = document.getElementById("resTitle");
             if (st.phase === "finished") {
-              document.getElementById("resTitle").textContent = "Quiz Over!";
-              document.getElementById("resSub").textContent = "Laptop screen par final winners dekho.";
+              titleEl.className = "verdict-right";
+              titleEl.textContent = "Quiz Completed!";
+              document.getElementById("resSub").textContent = `Final Score: ${score} pts`;
             } else if (me && me.lastAnswerQ === st.qIndex) {
-              document.getElementById("resTitle").textContent = me.lastCorrect ? "Sahi Jawab! 🎉" : "Galat Jawab";
+              if (me.lastCorrect) {
+                titleEl.className = "verdict-right";
+                titleEl.textContent = "Right Answer";
+              } else {
+                titleEl.className = "verdict-wrong";
+                titleEl.textContent = "Wrong Answer";
+              }
               document.getElementById("resSub").textContent = `+${me.lastEarned || 0} points`;
             } else {
-              document.getElementById("resTitle").textContent = "Time Khatam";
-              document.getElementById("resSub").textContent = "+0 points";
+              titleEl.className = "verdict-wrong";
+              titleEl.textContent = "Wrong Answer";
+              document.getElementById("resSub").textContent = "Time Up (+0 points)";
             }
           }
         } catch (e) {
