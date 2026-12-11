@@ -10,8 +10,8 @@
       margin: 0;
       padding: 16px;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #060a17;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1120;
       color: #f8fafc;
       display: flex;
       justify-content: center;
@@ -19,12 +19,11 @@
     }
     .box {
       width: 100%;
-      max-width: 440px;
-      background: #0f1730;
-      border: 1px solid #38bdf8;
-      border-radius: 16px;
+      max-width: 420px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
     }
     .topbar {
       display: flex;
@@ -33,436 +32,250 @@
       font-size: 13px;
       padding-bottom: 12px;
       margin-bottom: 14px;
-      border-bottom: 1px solid #23335c;
+      border-bottom: 1px solid #1e293b;
     }
-    label {
-      display: block;
-      font-size: 12px;
-      color: #93c5fd;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; }
     input {
       width: 100%;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid #3b4b75;
-      background: #050917;
-      color: #ffffff;
-      font-size: 16px;
+      border: 1px solid #475569;
+      background: #020617;
+      color: #fff;
+      font-size: 15px;
       margin-bottom: 12px;
     }
     button.main-btn {
       width: 100%;
-      padding: 13px;
+      padding: 12px;
       border: 0;
-      border-radius: 11px;
+      border-radius: 10px;
       background: #10b981;
-      color: #03130d;
-      font-weight: 900;
-      font-size: 16px;
+      color: #020617;
+      font-weight: 800;
+      font-size: 15px;
       cursor: pointer;
-    }
-    button.main-btn:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
     }
     .opt-btn {
       width: 100%;
       text-align: left;
       padding: 13px;
       margin-bottom: 10px;
-      border-radius: 11px;
-      border: 1px solid #818cf8;
-      background: #171f42;
-      color: #ffffff;
+      border-radius: 10px;
+      border: 1px solid #6366f1;
+      background: #1e1b4b;
+      color: #fff;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    .opt-btn.selected {
-      border-color: #22d3ee;
-      background: #164e63;
-    }
-    .opt-btn:disabled {
-      opacity: 0.8;
-      cursor: not-allowed;
-    }
-    .center {
-      text-align: center;
-      padding: 14px 4px;
-    }
-    .big {
-      font-size: 56px;
-      font-weight: 900;
-      color: #22d3ee;
-      margin: 10px 0;
-    }
-    .muted {
-      color: #cbd5e1;
-      font-size: 13px;
-    }
-    .err {
-      color: #fda4af;
-      font-size: 13px;
-      margin-bottom: 10px;
-      font-weight: 700;
-      word-break: break-word;
-    }
-    .ok {
-      color: #34d399;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .wrong {
-      color: #fb7185;
-      font-size: 22px;
-      font-weight: 900;
-    }
-    .right {
-      color: #34d399;
-      font-size: 22px;
-      font-weight: 900;
-    }
-    .ans-card {
-      background: #070c1c;
-      border: 1px solid #23335c;
-      border-radius: 12px;
-      padding: 12px;
-      margin: 12px 0;
-      text-align: left;
-      font-size: 13px;
-    }
-    .mini-board {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid #23335c;
-      text-align: left;
-    }
-    .mini-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: #070c1c;
-      margin-bottom: 6px;
-    }
+    .opt-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .center { text-align: center; padding: 16px 4px; }
+    .big { font-size: 52px; font-weight: 900; color: #fbbf24; margin: 10px 0; }
+    .muted { color: #94a3b8; font-size: 13px; }
+    .err { color: #f87171; font-size: 13px; margin-bottom: 10px; }
+    .ok { color: #34d399; font-size: 13px; font-weight: 700; }
+    .dbg { margin-top: 12px; font-size: 11px; color: #64748b; text-align: center; }
   </style>
 </head>
 <body>
   <div class="box">
     <div class="topbar">
-      <strong style="color:#67e8f9;">MindRush Player</strong>
+      <strong>MindRush Player</strong>
       <span>
-        Rank: <strong id="rankVal" style="color:#fbbf24;">#—</strong> |
-        Score: <strong id="scoreVal" style="color:#34d399;">0</strong>
+        Rank: <strong id="rankVal" style="color:#fbbf24">#—</strong> |
+        Score: <strong id="scoreVal" style="color:#34d399">0</strong>
       </span>
     </div>
 
+    <!-- JOIN -->
     <div id="viewJoin">
-      <h2 style="margin:0 0 6px;font-size:21px;">Join Live Quiz</h2>
-      <p id="statusNote" class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
-
-      <label for="pinInput">Room PIN</label>
-      <input id="pinInput" type="text" inputmode="numeric" maxlength="8" placeholder="6-digit PIN" />
-
-      <label for="nameInput">Your Name</label>
+      <h2 style="margin:0 0 6px;font-size:20px;">Join Quiz</h2>
+      <p class="muted" style="margin:0 0 14px;">Room PIN aur apna naam likh kar Join dabao.</p>
+      <label>Room PIN</label>
+      <input id="pinInput" type="text" maxlength="6" placeholder="e.g. 941666" />
+      <label>Your Name</label>
       <input id="nameInput" type="text" placeholder="Apna naam likho" />
-
       <div id="errMsg" class="err"></div>
-      <button id="joinBtn" class="main-btn" type="button" onclick="joinGame()">Join Game -></button>
+      <button id="joinBtn" class="main-btn" type="button">Join Game</button>
     </div>
 
+    <!-- WAITING -->
     <div id="viewWait" class="center" style="display:none;">
-      <div class="ok">CONNECTED TO ARENA</div>
-      <h2 id="waitName" style="margin:8px 0;color:#22d3ee;"></h2>
-      <p class="muted">Host ke Start Quiz karne ka intezar karo...</p>
+      <div class="ok">JOINED</div>
+      <h2 id="waitName" style="margin:8px 0;"></h2>
+      <p class="muted">Laptop par <strong>Start Quiz</strong> dabane ka intezar karo...</p>
     </div>
 
+    <!-- 5s PREP -->
     <div id="viewPrep" class="center" style="display:none;">
-      <div style="color:#fbbf24;font-weight:900;font-size:13px;">GET READY!</div>
+      <div style="color:#fbbf24;font-weight:800;font-size:13px;">GET READY!</div>
       <div id="prepSec" class="big">5</div>
       <div id="prepQInfo" class="muted">Question 1</div>
     </div>
 
+    <!-- 15s QUESTION -->
     <div id="viewQuestion" style="display:none;">
       <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
         <span id="qNumLabel" class="muted">Question 1</span>
-        <strong id="qSec" style="color:#fbbf24;font-size:16px;">15s</strong>
+        <strong id="qSec" style="color:#fbbf24;">15s</strong>
       </div>
       <h3 id="qText" style="margin:0 0 14px;font-size:18px;line-height:1.35;"></h3>
       <div id="optsWrap"></div>
-      <div id="lockMsg" class="ok" style="display:none;text-align:center;margin-top:8px;">
-        Answer locked! Sabka result 15s khatam hone ke baad ek saath dikhega.
+      <div id="lockMsg" class="ok" style="display:none;text-align:center;margin-top:8px;">Answer locked!</div>
+    </div>
+
+    <!-- RESULT -->
+    <div id="viewResult" class="center" style="display:none;">
+      <h2 id="resTitle" style="margin:0 0 8px;"></h2>
+      <p id="resSub" class="muted" style="margin:0 0 14px;"></p>
+      <div style="font-size:15px;">
+        Rank: <strong id="resRank" style="color:#fbbf24">#—</strong> |
+        Total Score: <strong id="resScore" style="color:#34d399">0</strong>
       </div>
     </div>
 
-    <div id="viewResult" class="center" style="display:none;">
-      <div id="resVerdict" class="right">RESULT</div>
-      <p id="resPoints" class="muted" style="margin:6px 0 0;font-weight:700;"></p>
-      <div class="ans-card">
-        <div>Your Answer: <strong id="resPicked" style="color:#22d3ee;">—</strong></div>
-        <div style="margin-top:6px;">Correct Answer: <strong id="resCorrect" style="color:#34d399;">—</strong></div>
-      </div>
-      <div style="font-size:14px;">
-        Your Rank: <strong id="resRank" style="color:#fbbf24;">#—</strong> |
-        Your Score: <strong id="resScore" style="color:#34d399;">0</strong>
-      </div>
-      <div class="mini-board">
-        <div style="font-size:12px;font-weight:800;color:#c084fc;margin-bottom:8px;">Live Standings</div>
-        <div id="phoneBoardWrap"></div>
-      </div>
-    </div>
+    <div id="dbgStatus" class="dbg">Status: Idle</div>
   </div>
 
   <script>
     const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
+    const urlPin = new URLSearchParams(window.location.search).get("room");
     const playerId = "p_" + Math.random().toString(36).slice(2, 9);
 
     let roomPin = "";
     let playerName = "";
-    let currentOptions = [];
     let renderedQ = -1;
     let answeredQ = -1;
-    let pickedChoice = null;
-    let pollInterval = null;
+    let timer = null;
 
-    function getPinFromUrl() {
-      const href = window.location.href || "";
-      const params = new URLSearchParams(window.location.search || "");
-      const fromQuery = params.get("room");
-      if (fromQuery && fromQuery.trim()) {
-        return fromQuery.trim();
-      }
-      const match = href.match(/[?&#]room=([^&#]+)/i);
-      if (match && match[1]) {
-        return decodeURIComponent(match[1]).trim();
-      }
-      const hashVal = (window.location.hash || "").replace(/^#/, "").trim();
-      if (/^\d{4,8}$/.test(hashVal)) {
-        return hashVal;
-      }
-      return "";
-    }
+    if (urlPin) document.getElementById("pinInput").value = urlPin.trim();
 
-    function applyAutoPin() {
-      const pin = getPinFromUrl();
-      if (!pin) return;
-      const pinInput = document.getElementById("pinInput");
-      const note = document.getElementById("statusNote");
-      pinInput.value = pin;
-      note.className = "ok";
-      note.textContent = "PIN auto-fill ho gaya: " + pin + " — ab apna naam likho.";
-    }
-
-    function showOnly(viewId) {
-      const views = ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"];
-      views.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = id === viewId ? "block" : "none";
+    function showOnly(id) {
+      ["viewJoin", "viewWait", "viewPrep", "viewQuestion", "viewResult"].forEach(v => {
+        document.getElementById(v).style.display = (v === id) ? "block" : "none";
       });
     }
 
-    function esc(str) {
-      return String(str || "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
-    }
-
-    async function joinGame() {
+    document.getElementById("joinBtn").addEventListener("click", async () => {
       const errEl = document.getElementById("errMsg");
-      const btn = document.getElementById("joinBtn");
+      const dbgEl = document.getElementById("dbgStatus");
       errEl.textContent = "";
 
       roomPin = document.getElementById("pinInput").value.trim();
       playerName = document.getElementById("nameInput").value.trim();
 
       if (!roomPin || !playerName) {
-        errEl.textContent = "Room PIN aur Your Name dono bharna zaroori hai.";
+        errEl.textContent = "Room PIN aur Name dono zaroori hain.";
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = "Joining...";
-
       try {
-        const stateUrl = DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/state.json";
-        const stateRes = await fetch(stateUrl);
-        if (!stateRes.ok) {
-          throw new Error("Room read failed (HTTP " + stateRes.status + ")");
-        }
-        const stateData = await stateRes.json();
-        if (!stateData) {
-          errEl.textContent = "Room " + roomPin + " active nahi hai. Host screen par QR Lobby open rakho.";
-          btn.disabled = false;
-          btn.textContent = "Join Game ->";
+        dbgEl.textContent = "Status: Connecting to room " + roomPin + "...";
+        const res = await fetch(`${DB_URL}/rooms/${roomPin}/state.json`);
+        const st = await res.json();
+        if (!st) {
+          errEl.textContent = "Room nahi mila. Laptop par Open QR Lobby dabao.";
+          dbgEl.textContent = "Status: Room not found";
           return;
         }
 
-        const playerUrl = DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + encodeURIComponent(playerId) + ".json";
-        const writeRes = await fetch(playerUrl, {
+        await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: playerName,
-            score: 0,
-            lastAnswerQ: -1,
-            joinedAt: Date.now()
-          })
+          body: JSON.stringify({ name: playerName, score: 0, lastAnswerQ: -1, joinedAt: Date.now() })
         });
-        if (!writeRes.ok) {
-          throw new Error("Player join failed (HTTP " + writeRes.status + ")");
-        }
 
         document.getElementById("waitName").textContent = playerName;
         showOnly("viewWait");
-        startSyncLoop();
-      } catch (err) {
-        errEl.textContent = "Error: " + (err && err.message ? err.message : "Connection error");
-        btn.disabled = false;
-        btn.textContent = "Join Game ->";
+        dbgEl.textContent = "Status: Joined (" + roomPin + ") • Waiting for Start Quiz";
+        startLoop();
+      } catch (e) {
+        errEl.textContent = "Join error: " + e.message;
+        dbgEl.textContent = "Status: Join failed";
       }
-    }
+    });
 
     async function pickOption(idx, qIdx) {
       if (answeredQ === qIdx) return;
       answeredQ = qIdx;
-      pickedChoice = idx;
-
       document.getElementById("lockMsg").style.display = "block";
-      const buttons = document.querySelectorAll(".opt-btn");
-      buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === idx) b.classList.add("selected");
-      });
-
+      document.querySelectorAll(".opt-btn").forEach(b => (b.disabled = true));
       try {
-        const playerUrl = DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + encodeURIComponent(playerId) + ".json";
-        await fetch(playerUrl, {
+        await fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            lastAnswerQ: qIdx,
-            lastChoice: idx,
-            lastAnswerAt: Date.now()
-          })
+          body: JSON.stringify({ lastAnswerQ: qIdx, lastChoice: idx, lastAnswerAt: Date.now() })
         });
-      } catch (err) {}
-    }
-
-    function renderStandings(list) {
-      const wrap = document.getElementById("phoneBoardWrap");
-      if (!Array.isArray(list) || !list.length) {
-        wrap.innerHTML = '<div class="muted">Scores updating...</div>';
-        return;
+      } catch (e) {
+        document.getElementById("dbgStatus").textContent = "Status: Answer send error - " + e.message;
       }
-      wrap.innerHTML = list
-        .map((row) => {
-          return (
-            '<div class="mini-row">' +
-            "<span><strong>#" + esc(row.rank) + "</strong> " + esc(row.name) + "</span>" +
-            '<strong style="color:#34d399;">' + esc(row.score) + " pts</strong>" +
-            "</div>"
-          );
-        })
-        .join("");
     }
 
-    function startSyncLoop() {
-      if (pollInterval) clearInterval(pollInterval);
-
-      pollInterval = setInterval(async () => {
+    function startLoop() {
+      if (timer) clearInterval(timer);
+      timer = setInterval(async () => {
+        const dbgEl = document.getElementById("dbgStatus");
         try {
-          const stateUrl = DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/state.json";
-          const meUrl = DB_URL + "/rooms/" + encodeURIComponent(roomPin) + "/players/" + encodeURIComponent(playerId) + ".json";
-
-          const [sRes, pRes] = await Promise.all([fetch(stateUrl), fetch(meUrl)]);
-          if (!sRes.ok) return;
-
+          const [sRes, pRes] = await Promise.all([
+            fetch(`${DB_URL}/rooms/${roomPin}/state.json`),
+            fetch(`${DB_URL}/rooms/${roomPin}/players/${playerId}.json`)
+          ]);
           const st = await sRes.json();
-          const me = pRes.ok ? await pRes.json() : null;
-          if (!st) return;
+          const me = await pRes.json();
+          if (!st) {
+            dbgEl.textContent = "Status: Room state null";
+            return;
+          }
 
-          const rank = st.ranks && st.ranks[playerId] ? "#" + st.ranks[playerId] : "#—";
-          const score = me && typeof me.score === "number" ? me.score : 0;
+          const rank = (st.ranks && st.ranks[playerId]) ? `#${st.ranks[playerId]}` : "#—";
+          const score = (me && typeof me.score === "number") ? me.score : 0;
 
           document.getElementById("rankVal").textContent = rank;
-          document.getElementById("scoreVal").textContent = String(score);
+          document.getElementById("scoreVal").textContent = score;
           document.getElementById("resRank").textContent = rank;
-          document.getElementById("resScore").textContent = String(score);
+          document.getElementById("resScore").textContent = score;
+          dbgEl.textContent = `Status: Phase=${st.phase} | Q=${(st.qIndex || 0) + 1} | Sec=${st.countdown ?? 0}`;
 
           if (st.phase === "lobby") {
             showOnly("viewWait");
           } else if (st.phase === "prep") {
             showOnly("viewPrep");
-            document.getElementById("prepSec").textContent = st.countdown != null ? String(st.countdown) : "5";
-            document.getElementById("prepQInfo").textContent =
-              "Question " + ((st.qIndex || 0) + 1) + " of " + (st.totalQuestions || 10);
+            document.getElementById("prepSec").textContent = st.countdown ?? 5;
+            document.getElementById("prepQInfo").textContent = `Question ${(st.qIndex || 0) + 1} of ${st.totalQuestions || 10}`;
           } else if (st.phase === "question" && st.question) {
             showOnly("viewQuestion");
-            currentOptions = Array.isArray(st.question.options) ? st.question.options : [];
-            document.getElementById("qNumLabel").textContent =
-              "Question " + ((st.qIndex || 0) + 1) + " / " + (st.totalQuestions || 10);
-            document.getElementById("qSec").textContent = (st.countdown != null ? st.countdown : 15) + "s";
-            document.getElementById("qText").textContent = st.question.q || "";
+            document.getElementById("qNumLabel").textContent = `Question ${(st.qIndex || 0) + 1} / ${st.totalQuestions || 10}`;
+            document.getElementById("qSec").textContent = `${st.countdown ?? 15}s`;
+            document.getElementById("qText").textContent = st.question.q;
 
             if (renderedQ !== st.qIndex) {
               renderedQ = st.qIndex;
               answeredQ = -1;
-              pickedChoice = null;
               document.getElementById("lockMsg").style.display = "none";
               const letters = ["A", "B", "C", "D"];
-              document.getElementById("optsWrap").innerHTML = currentOptions
-                .map((opt, i) => {
-                  return (
-                    '<button type="button" class="opt-btn" onclick="pickOption(' + i + ", " + st.qIndex + ')">' +
-                    letters[i] + ". " + esc(opt) +
-                    "</button>"
-                  );
-                })
-                .join("");
+              document.getElementById("optsWrap").innerHTML = st.question.options.map((opt, i) =>
+                `<button type="button" class="opt-btn" onclick="pickOption(${i}, ${st.qIndex})">${letters[i]}. ${opt}</button>`
+              ).join("");
             }
           } else if (st.phase === "reveal" || st.phase === "finished") {
             showOnly("viewResult");
-            const letters = ["A", "B", "C", "D"];
-            const pickedText =
-              typeof pickedChoice === "number" && currentOptions[pickedChoice]
-                ? letters[pickedChoice] + ". " + currentOptions[pickedChoice]
-                : "Not Answered";
-            const correctText = (st.question && st.question.correctAnswer) || "Revealed on Host Screen";
-
-            document.getElementById("resPicked").textContent = pickedText;
-            document.getElementById("resCorrect").textContent = correctText;
-            renderStandings(st.leaderboard);
-
-            const verdictEl = document.getElementById("resVerdict");
             if (st.phase === "finished") {
-              verdictEl.className = "right";
-              verdictEl.textContent = "QUIZ COMPLETED!";
-              document.getElementById("resPoints").textContent = "Final Score: " + score + " pts";
+              document.getElementById("resTitle").textContent = "Quiz Over!";
+              document.getElementById("resSub").textContent = "Laptop screen par final winners dekho.";
             } else if (me && me.lastAnswerQ === st.qIndex) {
-              if (me.lastCorrect) {
-                verdictEl.className = "right";
-                verdictEl.textContent = "RIGHT ANSWER!";
-              } else {
-                verdictEl.className = "wrong";
-                verdictEl.textContent = "WRONG ANSWER";
-              }
-              document.getElementById("resPoints").textContent = "+" + (me.lastEarned || 0) + " points this round";
+              document.getElementById("resTitle").textContent = me.lastCorrect ? "Sahi Jawab! 🎉" : "Galat Jawab";
+              document.getElementById("resSub").textContent = `+${me.lastEarned || 0} points`;
             } else {
-              verdictEl.className = "wrong";
-              verdictEl.textContent = "TIME UP";
-              document.getElementById("resPoints").textContent = "+0 points this round";
+              document.getElementById("resTitle").textContent = "Time Khatam";
+              document.getElementById("resSub").textContent = "+0 points";
             }
           }
-        } catch (err) {}
-      }, 650);
+        } catch (e) {
+          dbgEl.textContent = "Status: Poll error - " + e.message;
+        }
+      }, 700);
     }
-
-    applyAutoPin();
   </script>
 </body>
 </html>
