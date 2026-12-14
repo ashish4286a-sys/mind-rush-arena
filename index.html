@@ -36,16 +36,16 @@
     }
     .story-hud {
       position: fixed;
-      left: 28px;
-      bottom: 26px;
+      left: 24px;
+      bottom: 24px;
       z-index: 28;
-      max-width: calc(100vw - 340px);
-      background: rgba(9, 15, 34, 0.78);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      width: min(560px, calc(100vw - 344px));
+      background: rgba(9, 15, 34, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.38);
       border-radius: 16px;
       padding: 14px 18px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
     }
     .story-badge {
       display: inline-block;
@@ -57,10 +57,11 @@
       margin-bottom: 4px;
     }
     .story-caption {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       color: #f8fafc;
-      line-height: 1.35;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
     }
     .story-dots {
       display: flex;
@@ -84,13 +85,15 @@
       top: 24px;
       right: 24px;
       width: 276px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
       z-index: 30;
-      background: rgba(11, 18, 38, 0.88);
-      backdrop-filter: blur(10px);
+      background: rgba(11, 18, 38, 0.92);
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(34, 211, 238, 0.45);
       border-radius: 16px;
       padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
     }
 
     .wrap { max-width: 1260px; margin: 0 auto; padding: 18px; }
@@ -166,14 +169,42 @@
 
     .split-grid {
       display: grid;
-      grid-template-columns: 1fr 300px;
+      grid-template-columns: minmax(0, 1fr) 300px;
       gap: 18px;
       align-items: start;
     }
     @media (max-width: 920px) {
       .split-grid { grid-template-columns: 1fr; }
-      .anim-side-dock { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; }
-      .story-hud { display: none; }
+      .anim-side-dock {
+        top: auto;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        width: auto;
+        max-height: 46vh;
+        padding: 12px 14px;
+      }
+      .anim-side-dock .side-btn {
+        margin-top: 7px;
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+      .story-hud {
+        display: block;
+        top: 14px;
+        left: 14px;
+        right: 14px;
+        bottom: auto;
+        width: auto;
+        padding: 10px 14px;
+      }
+      .story-caption {
+        font-size: 13px;
+        line-height: 1.32;
+      }
+      .story-dots {
+        margin-top: 7px;
+      }
     }
     .q-grid {
       display: grid;
@@ -343,7 +374,7 @@
 
     <div class="story-hud">
       <div id="storySceneBadge" class="story-badge">CHAPTER 1 • THE ARENA AWAKENS</div>
-      <div id="storyCaptionText" class="story-caption">Zappy Volt charges the Arena Core as challengers gather...</div>
+      <div id="storyCaptionText" class="story-caption">Zappy Volt charges the MindRush Core with electric energy!</div>
       <div class="story-dots" id="storyDots">
         <div class="story-dot active"></div>
         <div class="story-dot"></div>
@@ -365,7 +396,7 @@
         Saved Questions: <strong id="animQCount" style="color:#34d399;">10</strong>
       </div>
 
-      <button id="animNextBtn" type="button" class="btn btn-emerald side-btn">Next -&gt;</button>
+      <button id="animNextBtn" type="button" class="btn btn-emerald side-btn">Next -></button>
       <button id="animEditBtn" type="button" class="btn btn-violet side-btn">Edit Questions</button>
       <button id="animLobbyBtn" type="button" class="btn btn-cyan side-btn">Open QR Lobby</button>
     </aside>
@@ -414,8 +445,8 @@
         <p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;line-height:1.5;">
           Move to QR Lobby or go back to the animated entrance story.
         </p>
-        <button id="setupNextBtn" type="button" class="btn btn-emerald side-btn">Next: QR Lobby -&gt;</button>
-        <button id="backAnimBtn" type="button" class="btn btn-cyan side-btn">&lt;- Entrance Story</button>
+        <button id="setupNextBtn" type="button" class="btn btn-emerald side-btn">Next: QR Lobby -></button>
+        <button id="backAnimBtn" type="button" class="btn btn-cyan side-btn"><- Entrance Story</button>
       </aside>
     </section>
 
@@ -440,7 +471,7 @@
 
         <button id="startQuizBtn" type="button" class="btn btn-emerald side-btn" style="margin-top:0;">Start Quiz</button>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;">&lt;- Story Intro</button>
+          <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;"><- Story Intro</button>
           <button id="lobbyEditBtn" type="button" class="btn btn-violet" style="flex:1;">Edit Qs</button>
         </div>
       </div>
@@ -494,7 +525,7 @@
             <span id="ansCountLabel" style="font-size:13px;color:#93c5fd;font-weight:700;">Answers: 0 / 0</span>
             <div style="display:flex;gap:8px;">
               <button id="revealBtn" type="button" class="btn btn-amber">Show Results Now</button>
-              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question -&gt;</button>
+              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question -></button>
             </div>
           </div>
         </div>
@@ -512,7 +543,7 @@
     <!-- FINAL STANDINGS -->
     <section id="viewFinal" class="hidden card" style="text-align:center;padding:28px;">
       <h2 style="margin:0 0 6px;font-size:28px;color:#34d399;">Quiz Completed — Final Scoreboard</h2>
-      <p style="margin:0 0 18px;font-size:13px;color:#93c5fd;">Click any player's name below to verify every answer &amp; points breakdown</p>
+      <p style="margin:0 0 18px;font-size:13px;color:#93c5fd;">Click any player's name below to verify every answer & points breakdown</p>
       <div id="finalWrap" style="max-width:640px;margin:0 auto 20px;text-align:left;"></div>
       <button id="newMatchBtn" type="button" class="btn btn-cyan">Back to Entrance Story</button>
     </section>
@@ -583,7 +614,7 @@
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, function(c) {
-        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+        return ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" })[c];
       });
     }
 
@@ -623,113 +654,535 @@
       };
     });
 
+    function drawExpressiveEyes(ctx, lx, ly, rx, ry, irisLight, irisDark, blinkAmt, lookX, lookY) {
+      const openFactor = Math.max(0.08, 1 - blinkAmt);
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.scale(1, openFactor);
+      const eyeGrad = ctx.createLinearGradient(0, -ry, 0, ry);
+      eyeGrad.addColorStop(0, "#ffffff");
+      eyeGrad.addColorStop(0.82, "#f1f5f9");
+      eyeGrad.addColorStop(1, "#cbd5e1");
+      ctx.fillStyle = eyeGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      const px = lookX * rx * 0.24;
+      const py = lookY * ry * 0.24;
+      const ir = Math.min(rx, ry) * 0.72;
+      const ig = ctx.createRadialGradient(px - ir * 0.25, py - ir * 0.25, ir * 0.1, px, py, ir);
+      ig.addColorStop(0, irisLight);
+      ig.addColorStop(0.75, irisDark);
+      ig.addColorStop(1, "#090d16");
+      ctx.fillStyle = ig;
+      ctx.beginPath();
+      ctx.arc(px, py, ir, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#05070e";
+      ctx.beginPath();
+      ctx.ellipse(px, py, ir * 0.36, ir * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(px - ir * 0.34, py - ir * 0.34, Math.max(1.4, ir * 0.26), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(px + ir * 0.32, py + ir * 0.32, Math.max(0.9, ir * 0.12), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function drawMascot(ctx, type, x, y, sc, t, label) {
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(sc, sc);
 
-      // Soft ground/aura glow
+      const blinkAmt = Math.sin(t * 2.1 + x * 0.01) > 0.975 ? Math.min(1, (Math.sin(t * 2.1 + x * 0.01) - 0.975) * 40) : 0;
+      const earTwitch = Math.sin(t * 9 + x * 0.02) > 0.94 ? Math.sin(t * 26) * 0.14 : 0;
+
+      /* Ground contact shadow + soft rim aura */
       const glowCol = type === "volt" ? "rgba(45,212,191,0.28)"
                     : type === "drake" ? "rgba(239,68,68,0.28)"
                     : type === "owl" ? "rgba(251,146,60,0.28)"
                     : "rgba(56,189,248,0.28)";
-      const grd = ctx.createRadialGradient(0, 10, 6, 0, 10, 68);
-      grd.addColorStop(0, glowCol);
-      grd.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = grd;
+      const aura = ctx.createRadialGradient(0, 12, 8, 0, 12, 76);
+      aura.addColorStop(0, glowCol);
+      aura.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(0, 10, 68, 0, Math.PI * 2);
+      ctx.arc(0, 12, 76, 0, Math.PI * 2);
       ctx.fill();
 
-      const bob = Math.sin(t * 4) * 4;
+      ctx.fillStyle = "rgba(2, 6, 23, 0.62)";
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 34, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bob = Math.sin(t * 3.8) * 3.5;
       ctx.translate(0, bob);
 
       if (type === "volt") {
-        // Lightning tail
-        ctx.fillStyle = "#fde047";
+        /* Sculpted lightning tail with depth */
+        const tailGrad = ctx.createLinearGradient(22, 18, 58, -28);
+        tailGrad.addColorStop(0, "#f59e0b");
+        tailGrad.addColorStop(0.55, "#fde047");
+        tailGrad.addColorStop(1, "#fef9c3");
+        ctx.fillStyle = tailGrad;
         ctx.beginPath();
-        ctx.moveTo(22, 16); ctx.lineTo(48, -4); ctx.lineTo(38, -8); ctx.lineTo(58, -28);
-        ctx.lineTo(32, -6); ctx.lineTo(42, -2); ctx.closePath(); ctx.fill();
-        // Body
-        ctx.fillStyle = "#2dd4bf";
-        ctx.beginPath(); ctx.ellipse(0, 18, 26, 28, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ccfbf1";
-        ctx.beginPath(); ctx.ellipse(0, 21, 16, 19, 0, 0, Math.PI * 2); ctx.fill();
-        // Head & Ears
-        ctx.fillStyle = "#2dd4bf";
-        ctx.beginPath(); ctx.arc(0, -18, 23, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-16, -34); ctx.lineTo(-28, -58); ctx.lineTo(-4, -38); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(16, -34); ctx.lineTo(28, -58); ctx.lineTo(4, -38); ctx.fill();
-        // Cheeks
-        ctx.fillStyle = "#fde047";
-        ctx.beginPath(); ctx.arc(-15, -13, 5, 0, Math.PI * 2); ctx.arc(15, -13, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.moveTo(20, 18); ctx.lineTo(48, -2); ctx.lineTo(37, -7); ctx.lineTo(59, -29);
+        ctx.lineTo(31, -5); ctx.lineTo(41, 0); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#78350f";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        /* Sculpted limbs & paws */
+        const limbGrad = ctx.createLinearGradient(-22, 24, 24, 44);
+        limbGrad.addColorStop(0, "#2dd4bf");
+        limbGrad.addColorStop(1, "#0f766e");
+        ctx.fillStyle = limbGrad;
+        ctx.beginPath();
+        ctx.roundRect(-21, 26, 13, 16, 6);
+        ctx.roundRect(8, 26, 13, 16, 6);
+        ctx.fill();
+        ctx.strokeStyle = "#042f2e";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        /* Sculpted torso + shaded chest plate */
+        const bodyGrad = ctx.createRadialGradient(-10, 4, 5, 0, 16, 34);
+        bodyGrad.addColorStop(0, "#99f6e4");
+        bodyGrad.addColorStop(0.55, "#14b8a6");
+        bodyGrad.addColorStop(1, "#0f766e");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 26, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#042f2e";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const bellyGrad = ctx.createLinearGradient(0, 4, 0, 34);
+        bellyGrad.addColorStop(0, "#f0fdfa");
+        bellyGrad.addColorStop(1, "#99f6e4");
+        ctx.fillStyle = bellyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 19, 15, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* Sculpted head + layered ears with dark tips */
+        [-1, 1].forEach(function(dir) {
+          ctx.save();
+          ctx.translate(dir * 15, -16);
+          ctx.rotate(dir * 0.24 + earTwitch * dir);
+          const earGrad = ctx.createLinearGradient(0, -28, 0, 6);
+          earGrad.addColorStop(0, "#115e59");
+          earGrad.addColorStop(0.32, "#14b8a6");
+          earGrad.addColorStop(1, "#5eead4");
+          ctx.fillStyle = earGrad;
+          ctx.beginPath();
+          ctx.moveTo(-9, 6); ctx.lineTo(0, -30); ctx.lineTo(9, 6); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#042f2e";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const headGrad = ctx.createRadialGradient(-9, -11, 4, 0, 0, 28);
+        headGrad.addColorStop(0, "#ccfbf1");
+        headGrad.addColorStop(0.55, "#14b8a6");
+        headGrad.addColorStop(1, "#0f766e");
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 21, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#042f2e";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        /* Rosy electric cheeks + nose + smile */
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.arc(-14, 6, 4.6, 0, Math.PI * 2);
+        ctx.arc(14, 6, 4.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawExpressiveEyes(ctx, -8.5, -2, 5.2, 5.6, "#5eead4", "#0f766e", blinkAmt, -0.2, -0.1);
+        drawExpressiveEyes(ctx, 8.5, -2, 5.2, 5.6, "#5eead4", "#0f766e", blinkAmt, -0.2, -0.1);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 3.2, 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(0, 7.5, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
       } else if (type === "drake") {
-        // Wings
-        const flap = Math.sin(t * 7) * 0.25;
-        ctx.fillStyle = "#7f1d1d";
-        ctx.save(); ctx.rotate(-flap);
-        ctx.beginPath(); ctx.moveTo(-20, 6); ctx.quadraticCurveTo(-56, -24, -46, 18); ctx.closePath(); ctx.fill();
+        /* Layered wings with membrane shading & wing-ribs */
+        const flap = Math.sin(t * 6.5) * 0.22;
+        [-1, 1].forEach(function(dir) {
+          ctx.save();
+          ctx.translate(dir * 20, 8);
+          ctx.scale(dir, 1);
+          ctx.rotate(-flap);
+          const wingGrad = ctx.createLinearGradient(-34, -22, 0, 16);
+          wingGrad.addColorStop(0, "#991b1b");
+          wingGrad.addColorStop(0.6, "#dc2626");
+          wingGrad.addColorStop(1, "#450a0a");
+          ctx.fillStyle = wingGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-34, -26, -38, 12);
+          ctx.quadraticCurveTo(-20, 8, 0, 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#450a0a";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        /* Sculpted tail with ember tip */
+        ctx.save();
+        ctx.translate(22, 24);
+        ctx.rotate(Math.sin(t * 3.4) * 0.16);
+        const tailGrad = ctx.createLinearGradient(0, 0, 26, -16);
+        tailGrad.addColorStop(0, "#b91c1c");
+        tailGrad.addColorStop(0.7, "#ef4444");
+        tailGrad.addColorStop(1, "#fbbf24");
+        ctx.strokeStyle = tailGrad;
+        ctx.lineWidth = 9;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(14, 4, 24, -12);
+        ctx.stroke();
         ctx.restore();
-        ctx.save(); ctx.rotate(flap);
-        ctx.beginPath(); ctx.moveTo(20, 6); ctx.quadraticCurveTo(56, -24, 46, 18); ctx.closePath(); ctx.fill();
-        ctx.restore();
-        // Body & Belly
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath(); ctx.ellipse(0, 18, 27, 29, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde68a";
-        ctx.beginPath(); ctx.ellipse(0, 21, 16, 20, 0, 0, Math.PI * 2); ctx.fill();
-        // Head & Horns
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath(); ctx.arc(0, -18, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath(); ctx.moveTo(-14, -35); ctx.lineTo(-22, -54); ctx.lineTo(-5, -38); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(14, -35); ctx.lineTo(22, -54); ctx.lineTo(5, -38); ctx.fill();
+
+        /* Sculpted legs & clawed feet */
+        const legGrad = ctx.createLinearGradient(-21, 26, 21, 44);
+        legGrad.addColorStop(0, "#991b1b");
+        legGrad.addColorStop(1, "#450a0a");
+        ctx.fillStyle = legGrad;
+        ctx.beginPath();
+        ctx.roundRect(-21, 26, 13, 16, 6);
+        ctx.roundRect(8, 26, 13, 16, 6);
+        ctx.fill();
+        ctx.strokeStyle = "#450a0a";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        /* Sculpted torso + ridged belly scales */
+        const bodyGrad = ctx.createRadialGradient(-10, 4, 5, 0, 16, 36);
+        bodyGrad.addColorStop(0, "#fca5a5");
+        bodyGrad.addColorStop(0.5, "#dc2626");
+        bodyGrad.addColorStop(1, "#450a0a");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 27, 27, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#450a0a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const bellyGrad = ctx.createLinearGradient(0, 4, 0, 36);
+        bellyGrad.addColorStop(0, "#fef3c7");
+        bellyGrad.addColorStop(1, "#f59e0b");
+        ctx.fillStyle = bellyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 19, 15, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(120, 53, 15, 0.45)";
+        ctx.lineWidth = 1.4;
+        [13, 19, 25].forEach(function(sy) {
+          ctx.beginPath();
+          ctx.moveTo(-10, sy);
+          ctx.lineTo(10, sy);
+          ctx.stroke();
+        });
+
+        /* Horns + sculpted head */
+        [-1, 1].forEach(function(dir) {
+          ctx.save();
+          ctx.translate(dir * 14, -15);
+          ctx.rotate(dir * 0.25);
+          const hornGrad = ctx.createLinearGradient(0, -24, 0, 4);
+          hornGrad.addColorStop(0, "#fef08a");
+          hornGrad.addColorStop(1, "#d97706");
+          ctx.fillStyle = hornGrad;
+          ctx.beginPath();
+          ctx.moveTo(-6, 4); ctx.quadraticCurveTo(-2, -24, 2, -24); ctx.quadraticCurveTo(6, -10, 6, 4);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#78350f";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const headGrad = ctx.createRadialGradient(-9, -11, 4, 0, 0, 28);
+        headGrad.addColorStop(0, "#fca5a5");
+        headGrad.addColorStop(0.55, "#dc2626");
+        headGrad.addColorStop(1, "#7f1d1d");
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 23, 21, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#450a0a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        drawExpressiveEyes(ctx, -8.5, -2, 5.2, 5.6, "#fde047", "#ca8a04", blinkAmt, -0.15, -0.1);
+        drawExpressiveEyes(ctx, 8.5, -2, 5.2, 5.6, "#fde047", "#ca8a04", blinkAmt, -0.15, -0.1);
+
+        /* Snout nostrils + confident grin */
+        ctx.fillStyle = "#450a0a";
+        ctx.beginPath();
+        ctx.arc(-3.5, 4, 1.5, 0, Math.PI * 2);
+        ctx.arc(3.5, 4, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#450a0a";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(0, 7, 6.2, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
       } else if (type === "owl") {
-        // Body
-        ctx.fillStyle = "#a16207";
-        ctx.beginPath(); ctx.ellipse(0, 16, 27, 29, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde8c8";
-        ctx.beginPath(); ctx.ellipse(0, 20, 18, 20, 0, 0, Math.PI * 2); ctx.fill();
-        // Head & Goggles
-        ctx.fillStyle = "#a16207";
-        ctx.beginPath(); ctx.arc(0, -17, 23, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fde8c8";
-        ctx.beginPath(); ctx.arc(-9, -18, 10, 0, Math.PI * 2); ctx.arc(9, -18, 10, 0, Math.PI * 2); ctx.fill();
-        // Beak
+        /* Feathered wings */
+        [-1, 1].forEach(function(dir) {
+          ctx.save();
+          ctx.translate(dir * 25, 14);
+          ctx.rotate(dir * (0.14 + Math.sin(t * 4.5 + dir) * 0.08));
+          const wGrad = ctx.createLinearGradient(0, -14, dir * 14, 18);
+          wGrad.addColorStop(0, "#b45309");
+          wGrad.addColorStop(1, "#451a03");
+          ctx.fillStyle = wGrad;
+          ctx.beginPath();
+          ctx.ellipse(dir * 4, 2, 10, 18, dir * 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#451a03";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        /* Talons */
         ctx.fillStyle = "#fb923c";
-        ctx.beginPath(); ctx.moveTo(-5, -12); ctx.lineTo(5, -12); ctx.lineTo(0, -3); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#7c2d12";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-17, 36, 11, 7, 3);
+        ctx.roundRect(6, 36, 11, 7, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        /* Plumage torso + layered breast feathers */
+        const bodyGrad = ctx.createRadialGradient(-10, 4, 5, 0, 16, 36);
+        bodyGrad.addColorStop(0, "#d97706");
+        bodyGrad.addColorStop(0.55, "#92400e");
+        bodyGrad.addColorStop(1, "#451a03");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 27, 27, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const bellyGrad = ctx.createLinearGradient(0, 4, 0, 36);
+        bellyGrad.addColorStop(0, "#fffbeb");
+        bellyGrad.addColorStop(1, "#fde68a");
+        ctx.fillStyle = bellyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 19, 17, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(146, 64, 14, 0.35)";
+        ctx.lineWidth = 1.5;
+        [-7, 0, 7].forEach(function(fx) {
+          ctx.beginPath();
+          ctx.arc(fx, 18, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+        });
+
+        /* Ear tufts + head + facial disc + explorer goggles */
+        [-1, 1].forEach(function(dir) {
+          ctx.save();
+          ctx.translate(dir * 16, -15);
+          ctx.rotate(dir * 0.32 + earTwitch * dir);
+          ctx.fillStyle = "#78350f";
+          ctx.beginPath();
+          ctx.moveTo(-6, 4); ctx.lineTo(0, -18); ctx.lineTo(6, 4); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#451a03";
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const headGrad = ctx.createRadialGradient(-9, -11, 4, 0, 0, 28);
+        headGrad.addColorStop(0, "#d97706");
+        headGrad.addColorStop(0.6, "#92400e");
+        headGrad.addColorStop(1, "#451a03");
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 21, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#451a03";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        /* Goggle strap + twin rims */
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-23, -3);
+        ctx.lineTo(23, -3);
+        ctx.stroke();
+
+        drawExpressiveEyes(ctx, -8.5, -2.5, 6.2, 6.2, "#38bdf8", "#0369a1", blinkAmt, 0.15, -0.1);
+        drawExpressiveEyes(ctx, 8.5, -2.5, 6.2, 6.2, "#38bdf8", "#0369a1", blinkAmt, 0.15, -0.1);
+
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(-8.5, -2.5, 7.2, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(8.5, -2.5, 7.2, 0, Math.PI * 2);
+        ctx.stroke();
+
+        /* Shaded beak */
+        const beakGrad = ctx.createLinearGradient(0, -1, 0, 10);
+        beakGrad.addColorStop(0, "#fdba74");
+        beakGrad.addColorStop(1, "#c2410c");
+        ctx.fillStyle = beakGrad;
+        ctx.beginPath();
+        ctx.moveTo(-5.5, 0); ctx.lineTo(5.5, 0); ctx.lineTo(0, 10); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#431407";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
       } else {
-        // Foxy Flash with superhero cape
-        ctx.fillStyle = "#2563eb";
-        ctx.beginPath(); ctx.moveTo(-22, 2); ctx.lineTo(-42, 42); ctx.lineTo(42, 42); ctx.lineTo(22, 2); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#ea580c";
-        ctx.beginPath(); ctx.ellipse(0, 18, 25, 27, 0, 0, Math.PI * 2); ctx.fill();
+        /* Flowing hero cape with inner & outer shading */
+        const capeWave = Math.sin(t * 5.2) * 5;
+        const capeGrad = ctx.createLinearGradient(-36, 0, 36, 44);
+        capeGrad.addColorStop(0, "#1d4ed8");
+        capeGrad.addColorStop(0.55, "#2563eb");
+        capeGrad.addColorStop(1, "#1e3a8a");
+        ctx.fillStyle = capeGrad;
+        ctx.beginPath();
+        ctx.moveTo(-20, 2);
+        ctx.quadraticCurveTo(-40, 26 + capeWave, -34, 42 + capeWave);
+        ctx.lineTo(34, 42 - capeWave * 0.5);
+        ctx.quadraticCurveTo(40, 24 - capeWave * 0.5, 20, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#172554";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        /* Sculpted limbs */
+        ctx.fillStyle = "#9a3412";
+        ctx.strokeStyle = "#431407";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-20, 26, 12, 16, 6);
+        ctx.roundRect(8, 26, 12, 16, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        /* Shaded fox torso + cream chest fur */
+        const bodyGrad = ctx.createRadialGradient(-10, 4, 5, 0, 16, 34);
+        bodyGrad.addColorStop(0, "#fdba74");
+        bodyGrad.addColorStop(0.55, "#ea580c");
+        bodyGrad.addColorStop(1, "#7c2d12");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 25, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#431407";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const bellyGrad = ctx.createLinearGradient(0, 4, 0, 34);
+        bellyGrad.addColorStop(0, "#fff7ed");
+        bellyGrad.addColorStop(1, "#fed7aa");
+        ctx.fillStyle = bellyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 19, 14, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* Pointed ears with dark backs + cream inner fur */
+        [-1, 1].forEach(function(dir) {
+          ctx.save();
+          ctx.translate(dir * 16, -15);
+          ctx.rotate(dir * 0.28 + earTwitch * dir);
+          const earGrad = ctx.createLinearGradient(0, -26, 0, 6);
+          earGrad.addColorStop(0, "#27272a");
+          earGrad.addColorStop(0.35, "#ea580c");
+          earGrad.addColorStop(1, "#fb923c");
+          ctx.fillStyle = earGrad;
+          ctx.beginPath();
+          ctx.moveTo(-8.5, 6); ctx.lineTo(0, -27); ctx.lineTo(8.5, 6); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#431407";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.fillStyle = "#ffedd5";
+          ctx.beginPath();
+          ctx.moveTo(-3.5, 4); ctx.lineTo(0, -14); ctx.lineTo(3.5, 4); ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        /* Sculpted head + cheek tufts */
+        const headGrad = ctx.createRadialGradient(-9, -11, 4, 0, 0, 28);
+        headGrad.addColorStop(0, "#fdba74");
+        headGrad.addColorStop(0.55, "#ea580c");
+        headGrad.addColorStop(1, "#9a3412");
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 23, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#431407";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
         ctx.fillStyle = "#fff7ed";
-        ctx.beginPath(); ctx.ellipse(0, 21, 15, 18, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#ea580c";
-        ctx.beginPath(); ctx.arc(0, -18, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(-18, -32); ctx.lineTo(-26, -55); ctx.lineTo(-4, -37); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(18, -32); ctx.lineTo(26, -55); ctx.lineTo(4, -37); ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(-15, 4, 8, 5, -0.2, 0, Math.PI * 2);
+        ctx.ellipse(15, 4, 8, 5, 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        drawExpressiveEyes(ctx, -8.5, -2.5, 5.2, 5.5, "#fde68a", "#b45309", blinkAmt, -0.2, -0.1);
+        drawExpressiveEyes(ctx, 8.5, -2.5, 5.2, 5.5, "#fde68a", "#b45309", blinkAmt, -0.2, -0.1);
+
+        ctx.fillStyle = "#1c0f08";
+        ctx.beginPath();
+        ctx.ellipse(0, 4.5, 3.6, 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#1c0f08";
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(0, 7.5, 5.2, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
       }
 
-      // Expressive Eyes
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(-8.5, -19, 5.2, 0, Math.PI * 2); ctx.arc(8.5, -19, 5.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath(); ctx.arc(-8, -19, 2.7, 0, Math.PI * 2); ctx.arc(9, -19, 2.7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(-9.2, -20.5, 1.2, 0, Math.PI * 2); ctx.arc(7.8, -20.5, 1.2, 0, Math.PI * 2); ctx.fill();
-
-      // Happy smile
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(0, -11, 5.5, 0.15 * Math.PI, 0.85 * Math.PI);
-      ctx.stroke();
-
-      // Name pill below mascot
+      /* Name pill below mascot */
       if (label) {
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.88)";
         ctx.beginPath();
         ctx.roundRect(-48, 52, 96, 20, 10);
         ctx.fill();
@@ -768,10 +1221,10 @@
         const w = c.width;
         const h = c.height;
         const t = (now - storyStartTs) / 1000;
-        const cx = w * 0.44;
-        const cy = h * 0.46;
+        const isNarrow = w < 920;
+        const cx = isNarrow ? w * 0.5 : w * 0.43;
+        const cy = isNarrow ? h * 0.45 : h * 0.45;
 
-        // 24s full story loop -> 6s per chapter
         const loopT = t % 24;
         const chIdx = Math.floor(loopT / 6);
         const chProg = (loopT % 6) / 6;
@@ -786,7 +1239,6 @@
           });
         }
 
-        // Deep cosmic arena backdrop
         const bg = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(w, h) * 0.75);
         bg.addColorStop(0, "#101b3d");
         bg.addColorStop(0.55, "#070c1e");
@@ -794,7 +1246,6 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, w, h);
 
-        // Twinkling stars
         stars.forEach(function(s) {
           const alpha = 0.25 + 0.65 * Math.abs(Math.sin(t * 1.8 + s.tw));
           ctx.globalAlpha = alpha;
@@ -805,7 +1256,6 @@
         });
         ctx.globalAlpha = 1;
 
-        // Arena Energy Rings
         for (let i = 1; i <= 4; i++) {
           const rad = ((t * 48 + i * 75) % 300) + 40;
           ctx.beginPath();
@@ -817,59 +1267,58 @@
           ctx.stroke();
         }
 
-        // Chapter-specific character choreography
+        const spreadUnit = Math.min(205, Math.max(76, w * 0.18));
+        const mascotScale = Math.min(1.16, Math.max(0.68, Math.min(w / 1080, h / 720)));
+        const stageFloorY = Math.min(h - (isNarrow ? 230 : 145), Math.max(cy + 44, h * 0.58));
+
         if (chIdx === 0) {
-          // Chapter 1: Zappy Volt flies into center and charges the core
           const ease = Math.min(1, chProg * 1.8);
-          const vx = (cx - 260) + 260 * (1 - Math.pow(1 - ease, 3));
-          drawMascot(ctx, "volt", vx, cy + 70, 1.25, t, "ZAPPY VOLT");
-          // Lightning bolts radiating
+          const startX = cx - spreadUnit * 1.2;
+          const vx = startX + (cx - startX) * (1 - Math.pow(1 - ease, 3));
+          drawMascot(ctx, "volt", vx, stageFloorY, mascotScale * 1.12, t, "ZAPPY VOLT");
           ctx.strokeStyle = "#fde047";
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.6;
           for (let b = 0; b < 5; b++) {
             const ang = t * 2.5 + (b * Math.PI * 2) / 5;
             ctx.beginPath();
-            ctx.moveTo(vx + Math.cos(ang) * 45, cy + 70 + Math.sin(ang) * 45);
-            ctx.lineTo(vx + Math.cos(ang + 0.2) * 85, cy + 70 + Math.sin(ang + 0.2) * 85);
+            ctx.moveTo(vx + Math.cos(ang) * 38 * mascotScale, stageFloorY + Math.sin(ang) * 38 * mascotScale);
+            ctx.lineTo(vx + Math.cos(ang + 0.2) * 72 * mascotScale, stageFloorY + Math.sin(ang + 0.2) * 72 * mascotScale);
             ctx.stroke();
           }
         } else if (chIdx === 1) {
-          // Chapter 2: All 4 mascots assemble in a squad arc
           const spread = Math.min(1, chProg * 2.2);
-          drawMascot(ctx, "volt", cx - 210 * spread, cy + 85, 1.05, t, "ZAPPY VOLT");
-          drawMascot(ctx, "drake", cx - 70 * spread, cy + 65, 1.1, t + 0.5, "BLAZE DRAKE");
-          drawMascot(ctx, "owl", cx + 70 * spread, cy + 65, 1.1, t + 1.0, "OWLIE SKY");
-          drawMascot(ctx, "fox", cx + 210 * spread, cy + 85, 1.05, t + 1.5, "FOXY FLASH");
+          drawMascot(ctx, "volt", cx - spreadUnit * spread, stageFloorY + 8, mascotScale * 0.94, t, "ZAPPY VOLT");
+          drawMascot(ctx, "drake", cx - spreadUnit * 0.34 * spread, stageFloorY - 8, mascotScale * 0.98, t + 0.5, "BLAZE DRAKE");
+          drawMascot(ctx, "owl", cx + spreadUnit * 0.34 * spread, stageFloorY - 8, mascotScale * 0.98, t + 1.0, "OWLIE SKY");
+          drawMascot(ctx, "fox", cx + spreadUnit * spread, stageFloorY + 8, mascotScale * 0.94, t + 1.5, "FOXY FLASH");
         } else if (chIdx === 2) {
-          // Chapter 3: Speed duel + floating +1000 PTS holographic badge
-          drawMascot(ctx, "drake", cx - 140, cy + 80, 1.12, t * 1.3, "SPEED BONUS");
-          drawMascot(ctx, "fox", cx + 140, cy + 80, 1.12, t * 1.3 + 0.7, "15s TIMER");
+          drawMascot(ctx, "drake", cx - spreadUnit * 0.72, stageFloorY + 4, mascotScale * 0.92, t * 1.3, "SPEED BONUS");
+          drawMascot(ctx, "fox", cx + spreadUnit * 0.72, stageFloorY + 4, mascotScale * 0.92, t * 1.3 + 0.7, "15s TIMER");
 
-          const pop = 1 + Math.sin(t * 6) * 0.06;
+          const pop = 1 + Math.sin(t * 6) * 0.05;
           ctx.save();
-          ctx.translate(cx, cy + 72);
-          ctx.scale(pop, pop);
-          ctx.fillStyle = "rgba(16, 185, 129, 0.2)";
+          ctx.translate(cx, stageFloorY - 56 * mascotScale);
+          ctx.scale(pop * mascotScale, pop * mascotScale);
+          ctx.fillStyle = "rgba(16, 185, 129, 0.22)";
           ctx.strokeStyle = "#34d399";
-          ctx.lineWidth = 2.5;
+          ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.roundRect(-84, -24, 168, 48, 14);
+          ctx.roundRect(-84, -22, 168, 44, 14);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = "#34d399";
-          ctx.font = "900 20px system-ui, sans-serif";
+          ctx.font = "900 18px system-ui, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("+1000 PTS MAX", 0, 7);
+          ctx.fillText("+1000 PTS MAX", 0, 6);
           ctx.restore();
         } else {
-          // Chapter 4: Champion Trophy & Squad Celebration
-          drawMascot(ctx, "volt", cx - 175, cy + 88, 1.05, t * 1.4, "READY!");
-          drawMascot(ctx, "owl", cx + 175, cy + 88, 1.05, t * 1.4 + 0.6, "JOIN NOW!");
+          drawMascot(ctx, "volt", cx - spreadUnit * 0.85, stageFloorY + 8, mascotScale * 0.94, t * 1.4, "READY!");
+          drawMascot(ctx, "owl", cx + spreadUnit * 0.85, stageFloorY + 8, mascotScale * 0.94, t * 1.4 + 0.6, "JOIN NOW!");
 
-          // Golden Trophy in center
-          const floatY = cy + 62 + Math.sin(t * 4) * 6;
+          const floatY = stageFloorY - 12 * mascotScale + Math.sin(t * 4) * 6;
           ctx.save();
           ctx.translate(cx, floatY);
+          ctx.scale(mascotScale, mascotScale);
           ctx.fillStyle = "#fbbf24";
           ctx.beginPath();
           ctx.moveTo(-26, -28); ctx.lineTo(26, -28); ctx.lineTo(16, 8); ctx.lineTo(-16, 8); ctx.closePath(); ctx.fill();
@@ -882,24 +1331,25 @@
           ctx.restore();
         }
 
-        // Main Arena Title Banner (Upper Center)
-        const scale = 1 + Math.sin(t * 2.2) * 0.025;
+        const scale = 1 + Math.sin(t * 2.2) * 0.02;
+        const bannerScale = Math.min(1, Math.max(0.54, w / 980));
+        const bannerY = Math.max(isNarrow ? 112 : 95, stageFloorY - 178 * mascotScale);
         ctx.save();
-        ctx.translate(cx, cy - 115);
-        ctx.scale(scale, scale);
+        ctx.translate(cx, bannerY);
+        ctx.scale(scale * bannerScale, scale * bannerScale);
         ctx.textAlign = "center";
 
         ctx.fillStyle = "#38bdf8";
         ctx.font = "900 13px system-ui, sans-serif";
-        ctx.fillText("LIVE MULTIPLAYER QUIZ BATTLE", 0, -42);
+        ctx.fillText("LIVE MULTIPLAYER QUIZ BATTLE", 0, -36);
 
         ctx.fillStyle = "#f8fafc";
-        ctx.font = "900 50px system-ui, sans-serif";
-        ctx.fillText("MINDRUSH ARENA", 0, 4);
+        ctx.font = "900 48px system-ui, sans-serif";
+        ctx.fillText("MINDRUSH ARENA", 0, 8);
 
         ctx.fillStyle = "#fbbf24";
-        ctx.font = "800 22px system-ui, sans-serif";
-        ctx.fillText("Topic: " + topicName, 0, 40);
+        ctx.font = "800 21px system-ui, sans-serif";
+        ctx.fillText("Topic: " + topicName, 0, 42);
         ctx.restore();
 
         animId = requestAnimationFrame(frame);
@@ -1131,9 +1581,6 @@
       }).join("");
     }
 
-    /* =====================================================================
-       PLAYER ANSWER AUDIT MODAL (Click Player Name -> Full Q&A Breakdown)
-       ===================================================================== */
     window.openAuditModal = function(pid) {
       const p = players[pid];
       if (!p) return;
@@ -1166,7 +1613,7 @@
           </div>
           <div style="font-size:12px;color:#cbd5e1;">
             Selected: <strong style="color:${isOk ? "#34d399" : "#fda4af"};">${esc(chosenText)}</strong>
-            ${!isOk ? ` &nbsp;|&nbsp; Correct: <strong style="color:#34d399;">${esc(rightText)}</strong>` : ""}
+            ${!isOk ? `  |  Correct: <strong style="color:#34d399;">${esc(rightText)}</strong>` : ""}
           </div>
         </div>`;
       }).join("");
@@ -1179,9 +1626,6 @@
       document.getElementById("auditModal").classList.add("hidden");
     };
 
-    /* =====================================================================
-       LAG-FREE SCORING & BATCHED SYNC (Handles 50+ Players Smoothly)
-       ===================================================================== */
     function scoreAnswers() {
       const qObj = questions[qIndex];
       if (!qObj) return;
@@ -1213,7 +1657,6 @@
     async function syncDirtyPlayers() {
       const dirtyPlayers = Object.values(players).filter(p => p.dirty);
       if (!dirtyPlayers.length) return;
-      // Single multi-path PATCH to /players.json instead of 50 separate network requests!
       const patchBody = {};
       dirtyPlayers.forEach(function(p) {
         p.dirty = false;
@@ -1235,7 +1678,6 @@
     async function pushState() {
       const list = rankedList();
       const ranks = {};
-      // Send full ranked leaderboard (supports 50+ players on mobile scorecard)
       const fullBoard = list.map(function(p, i) {
         ranks[p.id] = i + 1;
         return { id: p.id, rank: i + 1, name: p.name, score: p.score || 0 };
@@ -1291,7 +1733,6 @@
                 cur.lastChoice = v.lastChoice;
                 cur.lastAnswerAt = v.lastAnswerAt;
                 cur.scored = false;
-                // Record immediately in history so even mid-question click shows selection
                 const qRef = questions[v.lastAnswerQ];
                 cur.history[v.lastAnswerQ] = {
                   choice: v.lastChoice,
