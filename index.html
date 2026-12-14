@@ -395,7 +395,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #23335c;padding-bottom:12px;">
           <div>
             <h2 style="margin:0;font-size:20px;color:#67e8f9;">Joined Players</h2>
-            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join • Click any player to inspect answers</p>
+            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join (50+ supported) • Click any player to inspect answers</p>
           </div>
           <div style="text-align:right;">
             <div id="playerCount" style="font-size:32px;font-weight:900;color:#34d399;">0</div>
@@ -463,7 +463,7 @@
   </div>
 
   <!-- PLAYER ANSWER AUDIT MODAL -->
-  <div id="auditModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuditModal()">
+  <div id="auditModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #23335c;padding-bottom:12px;margin-bottom:14px;">
         <div>
@@ -471,7 +471,7 @@
           <h3 id="auditPlayerTitle" style="margin:3px 0 0;font-size:21px;color:#f8fafc;">Player Name</h3>
           <div id="auditPlayerMeta" style="font-size:12px;color:#34d399;font-weight:700;margin-top:2px;">Total Score: 0 pts</div>
         </div>
-        <button id="closeAuditBtn" type="button" class="btn">Close ✕</button>
+        <button id="closeAuditBtn" type="button" class="btn">Close</button>
       </div>
       <div id="auditListBody"></div>
     </div>
@@ -538,8 +538,8 @@
       const setupQCount = document.getElementById("setupQCount");
       if (topTitle) topTitle.textContent = topicName;
       if (topicInput) topicInput.value = topicName;
-      if (animQCount) animQCount.textContent = questions.length;
-      if (setupQCount) setupQCount.textContent = questions.length;
+      if (animQCount) animQCount.textContent = String(questions.length);
+      if (setupQCount) setupQCount.textContent = String(questions.length);
     }
 
     function showHostSection(secId) {
@@ -593,12 +593,14 @@
           ctx.fillRect(0, 0, w, h);
 
           for (let i = 1; i <= 5; i++) {
-            const rad = ((pulseTick * 42 + i * 68) % Math.max(240, Math.min(w, h) * 0.45)) + 30;
+            const maxR = Math.max(240, Math.min(w, h) * 0.45);
+            const rad = ((pulseTick * 42 + i * 68) % maxR) + 30;
+            const alpha = Math.max(0.08, 0.5 - rad / 600);
             ctx.beginPath();
             ctx.arc(cx, cy, rad, 0, Math.PI * 2);
             ctx.strokeStyle = i % 2 === 0
-              ? `rgba(34, 211, 238, ${Math.max(0.08, 0.5 - rad / 600)})`
-              : `rgba(192, 132, 252, ${Math.max(0.08, 0.5 - rad / 600)})`;
+              ? "rgba(34, 211, 238, " + alpha + ")"
+              : "rgba(192, 132, 252, " + alpha + ")";
             ctx.lineWidth = 2.6;
             ctx.stroke();
           }
@@ -671,9 +673,9 @@
         div.className = "q-card";
         const optsHtml = item.options.map(function(opt, oi) {
           const checkedAttr = item.correct === oi ? "checked" : "";
-          return `<div class="opt-row"><input type="radio" name="cor_${idx}" ${checkedAttr} onchange="setCorrect(${idx},${oi})" /><input type="text" value="${esc(opt)}" onchange="setOpt(${idx},${oi},this.value)" /></div>`;
+          return '<div class="opt-row"><input type="radio" name="cor_' + idx + '" ' + checkedAttr + ' onchange="setCorrect(' + idx + ',' + oi + ')" /><input type="text" value="' + esc(opt) + '" onchange="setOpt(' + idx + ',' + oi + ',this.value)" /></div>';
         }).join("");
-        div.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:12px;color:#22d3ee;">Q${idx + 1}</strong><button type="button" class="btn" style="padding:4px 9px;font-size:11px;color:#fda4af;" onclick="delQ(${idx})">Remove</button></div><input type="text" value="${esc(item.q)}" onchange="setQText(${idx},this.value)" placeholder="Question text..." /><div class="opt-grid">${optsHtml}</div>`;
+        div.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:12px;color:#22d3ee;">Q' + (idx + 1) + '</strong><button type="button" class="btn" style="padding:4px 9px;font-size:11px;color:#fda4af;" onclick="delQ(' + idx + ')">Remove</button></div><input type="text" value="' + esc(item.q) + '" onchange="setQText(' + idx + ',this.value)" placeholder="Question text..." /><div class="opt-grid">' + optsHtml + '</div>';
         box.appendChild(div);
       });
     }
@@ -690,7 +692,7 @@
 
     function getPlayerUrl() {
       const base = window.location.href.split("?")[0];
-      if (base.endsWith("/")) return `${base}player.html`;
+      if (base.endsWith("/")) return base + "player.html";
       if (base.endsWith("/index.html")) return base.replace(/\/index\.html$/, "/player.html");
       return base.replace(/[^/]*$/, "player.html");
     }
@@ -701,14 +703,14 @@
       lastBoardSig = "";
       lastLobbySig = "";
       phase = "lobby";
-      const joinLink = `${getPlayerUrl()}?room=${roomPin}`;
+      const joinLink = getPlayerUrl() + "?room=" + roomPin;
       const pinDisplay = document.getElementById("pinDisplay");
       const linkInput = document.getElementById("playerLinkInput");
       const qrImg = document.getElementById("qrImg");
       if (pinDisplay) pinDisplay.textContent = roomPin;
       if (linkInput) linkInput.value = joinLink;
       if (qrImg) {
-        qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinLink)}`;
+        qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(joinLink);
       }
       showHostSection("viewLobby");
       pushState();
@@ -729,7 +731,7 @@
       document.getElementById("prepBox").classList.remove("hidden");
       document.getElementById("questionBox").classList.add("hidden");
       document.getElementById("phaseLabel").textContent = "5s GET READY";
-      document.getElementById("qProgBadge").textContent = `Question ${qIndex + 1} / ${questions.length}`;
+      document.getElementById("qProgBadge").textContent = "Question " + (qIndex + 1) + " / " + questions.length;
       renderBoard(true);
       updatePrep();
       pushState();
@@ -747,7 +749,7 @@
 
     function updatePrep() {
       const s = Math.max(0, secLeft);
-      document.getElementById("timerText").textContent = `${s}s`;
+      document.getElementById("timerText").textContent = s + "s";
       document.getElementById("prepBigNum").textContent = String(s);
     }
 
@@ -776,7 +778,7 @@
     }
 
     function updateQuestionUI() {
-      document.getElementById("timerText").textContent = `${Math.max(0, secLeft)}s`;
+      document.getElementById("timerText").textContent = Math.max(0, secLeft) + "s";
       const qObj = questions[qIndex];
       const total = Object.keys(players).length;
       const counts = [0, 0, 0, 0];
@@ -789,13 +791,13 @@
         }
       });
 
-      document.getElementById("ansCountLabel").textContent = `Answers: ${answered} / ${total}`;
+      document.getElementById("ansCountLabel").textContent = "Answers: " + answered + " / " + total;
       const letters = ["A", "B", "C", "D"];
       document.getElementById("barsWrap").innerHTML = qObj.options.map(function(opt, i) {
         const pct = answered > 0 ? Math.round((counts[i] / answered) * 100) : 0;
         const isCor = phase === "reveal" && i === qObj.correct;
         const corTag = isCor ? " (Correct)" : "";
-        return `<div class="bar-box ${isCor ? "bar-correct" : ""}"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>${letters[i]}. ${esc(opt)}${corTag}</span><span>${counts[i]} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+        return '<div class="bar-box ' + (isCor ? "bar-correct" : "") + '"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>' + letters[i] + ". " + esc(opt) + corTag + '</span><span>' + counts[i] + " (" + pct + '%)</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
       }).join("");
 
       renderBoard(false);
@@ -829,25 +831,21 @@
       if (!list.length) {
         if (lastBoardSig !== "empty" || force) {
           lastBoardSig = "empty";
-          wrap.innerHTML = `<div style="font-size:12px;color:#94a3b8;text-align:center;padding:16px;">No players yet</div>`;
+          wrap.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:16px;">No players yet</div>';
         }
         return;
       }
-      const sig = qIndex + "|" + list.map(p => `${p.id}:${p.score||0}:${p.lastAnswerQ===qIndex?1:0}`).join(",");
+      const sig = qIndex + "|" + list.map(function(p) {
+        return p.id + ":" + (p.score || 0) + ":" + (p.lastAnswerQ === qIndex ? 1 : 0);
+      }).join(",");
       if (!force && sig === lastBoardSig) return;
       lastBoardSig = sig;
 
       wrap.innerHTML = list.map(function(p, i) {
         const topCls = i === 0 ? "leader-top1" : "";
         const nameCol = i === 0 ? "#fbbf24" : "#f8fafc";
-        const ansState = p.lastAnswerQ === qIndex ? "Answered ✔" : "Waiting";
-        return `<div class="leader-row ${topCls}" onclick="openAuditModal('${esc(p.id)}')" title="Click to inspect all answers by ${esc(p.name)}">
-          <div>
-            <strong style="font-size:13px;color:${nameCol};">#${i + 1} ${esc(p.name)}</strong><span class="audit-hint">View Answers</span>
-            <div style="font-size:11px;color:#94a3b8;">${ansState}</div>
-          </div>
-          <strong style="font-size:14px;color:#34d399;">${p.score || 0} pts</strong>
-        </div>`;
+        const ansState = p.lastAnswerQ === qIndex ? "Answered" : "Waiting";
+        return '<div class="leader-row ' + topCls + '" onclick="openAuditModal(\'' + esc(p.id) + '\')" title="Click to inspect all answers by ' + esc(p.name) + '"><div><strong style="font-size:13px;color:' + nameCol + ';">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">View Answers</span><div style="font-size:11px;color:#94a3b8;">' + ansState + '</div></div><strong style="font-size:14px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
       }).join("");
     }
 
@@ -855,13 +853,7 @@
       const list = rankedList();
       document.getElementById("finalWrap").innerHTML = list.map(function(p, i) {
         const topCls = i === 0 ? "leader-top1" : "";
-        return `<div class="leader-row ${topCls}" onclick="openAuditModal('${esc(p.id)}')" title="Click to inspect all answers">
-          <div>
-            <strong style="font-size:15px;">#${i + 1} ${esc(p.name)}</strong>
-            <span class="audit-hint">Check All Answers</span>
-          </div>
-          <strong style="font-size:15px;color:#34d399;">${p.score || 0} pts</strong>
-        </div>`;
+        return '<div class="leader-row ' + topCls + '" onclick="openAuditModal(\'' + esc(p.id) + '\')" title="Click to inspect all answers"><div><strong style="font-size:15px;">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">Check All Answers</span></div><strong style="font-size:15px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
       }).join("");
     }
 
@@ -872,34 +864,17 @@
       const letters = ["A", "B", "C", "D"];
 
       document.getElementById("auditPlayerTitle").textContent = p.name;
-      document.getElementById("auditPlayerMeta").textContent = `Total Score: ${p.score || 0} pts • Questions Attempted: ${Object.keys(history).length} / ${questions.length}`;
+      document.getElementById("auditPlayerMeta").textContent = "Total Score: " + (p.score || 0) + " pts • Questions Attempted: " + Object.keys(history).length + " / " + questions.length;
 
       const html = questions.map(function(qObj, idx) {
         const rec = history[idx];
-        const rightText = `${letters[qObj.correct]}. ${qObj.options[qObj.correct]}`;
+        const rightText = letters[qObj.correct] + ". " + qObj.options[qObj.correct];
         if (!rec || typeof rec.choice !== "number") {
-          return `<div class="audit-item skip">
-            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-              <strong style="color:#93c5fd;">Q${idx + 1}. ${esc(qObj.q)}</strong>
-              <span style="color:#94a3b8;font-weight:800;">NOT ANSWERED (0 pts)</span>
-            </div>
-            <div style="font-size:12px;color:#34d399;">Correct Answer: <strong>${esc(rightText)}</strong></div>
-          </div>`;
+          return '<div class="audit-item skip"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><strong style="color:#93c5fd;">Q' + (idx + 1) + ". " + esc(qObj.q) + '</strong><span style="color:#94a3b8;font-weight:800;">NOT ANSWERED (0 pts)</span></div><div style="font-size:12px;color:#34d399;">Correct Answer: <strong>' + esc(rightText) + '</strong></div></div>';
         }
-        const chosenText = `${letters[rec.choice] || "?"}. ${qObj.options[rec.choice] || "Unknown"}`;
+        const chosenText = (letters[rec.choice] || "?") + ". " + (qObj.options[rec.choice] || "Unknown");
         const isOk = !!rec.correct;
-        return `<div class="audit-item ${isOk ? "ok" : "bad"}">
-          <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px;">
-            <strong style="color:#f8fafc;">Q${idx + 1}. ${esc(qObj.q)}</strong>
-            <span style="color:${isOk ? "#34d399" : "#fb7185"};font-weight:900;white-space:nowrap;">
-              ${isOk ? `RIGHT (+${rec.earned || 0} pts)` : "WRONG (0 pts)"}
-            </span>
-          </div>
-          <div style="font-size:12px;color:#cbd5e1;">
-            Selected: <strong style="color:${isOk ? "#34d399" : "#fda4af"};">${esc(chosenText)}</strong>
-            ${!isOk ? `  |  Correct: <strong style="color:#34d399;">${esc(rightText)}</strong>` : ""}
-          </div>
-        </div>`;
+        return '<div class="audit-item ' + (isOk ? "ok" : "bad") + '"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px;"><strong style="color:#f8fafc;">Q' + (idx + 1) + ". " + esc(qObj.q) + '</strong><span style="color:' + (isOk ? "#34d399" : "#fb7185") + ';font-weight:900;white-space:nowrap;">' + (isOk ? "RIGHT (+" + (rec.earned || 0) + " pts)" : "WRONG (0 pts)") + '</span></div><div style="font-size:12px;color:#cbd5e1;">Selected: <strong style="color:' + (isOk ? "#34d399" : "#fda4af") + ';">' + esc(chosenText) + '</strong>' + (!isOk ? '  |  Correct: <strong style="color:#34d399;">' + esc(rightText) + '</strong>' : "") + '</div></div>';
       }).join("");
 
       document.getElementById("auditListBody").innerHTML = html;
@@ -940,23 +915,23 @@
     }
 
     async function syncDirtyPlayers() {
-      const dirtyPlayers = Object.values(players).filter(p => p.dirty);
+      const dirtyPlayers = Object.values(players).filter(function(p) { return p.dirty; });
       if (!dirtyPlayers.length) return;
       const patchBody = {};
       dirtyPlayers.forEach(function(p) {
         p.dirty = false;
-        patchBody[`${p.id}/score`] = p.score || 0;
-        patchBody[`${p.id}/lastEarned`] = p.lastEarned || 0;
-        patchBody[`${p.id}/lastCorrect`] = !!p.lastCorrect;
+        patchBody[p.id + "/score"] = p.score || 0;
+        patchBody[p.id + "/lastEarned"] = p.lastEarned || 0;
+        patchBody[p.id + "/lastCorrect"] = !!p.lastCorrect;
       });
       try {
-        await fetch(`${DB_URL}/rooms/${roomPin}/players.json`, {
+        await fetch(DB_URL + "/rooms/" + roomPin + "/players.json", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(patchBody)
         });
       } catch (e) {
-        dirtyPlayers.forEach(p => { p.dirty = true; });
+        dirtyPlayers.forEach(function(p) { p.dirty = true; });
       }
     }
 
@@ -972,7 +947,7 @@
       const showAns = phase === "reveal" || phase === "finished";
 
       try {
-        await fetch(`${DB_URL}/rooms/${roomPin}/state.json`, {
+        await fetch(DB_URL + "/rooms/" + roomPin + "/state.json", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -985,7 +960,7 @@
               q: qObj.q,
               options: qObj.options,
               correctIndex: showAns ? qObj.correct : null,
-              correctAnswer: showAns ? `${letters[qObj.correct]}. ${qObj.options[qObj.correct]}` : null
+              correctAnswer: showAns ? letters[qObj.correct] + ". " + qObj.options[qObj.correct] : null
             } : null,
             ranks: ranks,
             leaderboard: fullBoard,
@@ -1001,7 +976,7 @@
         if (pollBusy) return;
         pollBusy = true;
         try {
-          const res = await fetch(`${DB_URL}/rooms/${roomPin}/players.json`);
+          const res = await fetch(DB_URL + "/rooms/" + roomPin + "/players.json");
           if (!res.ok) return;
           const data = await res.json();
           const inc = data || {};
@@ -1040,14 +1015,16 @@
           const arr = Object.values(players);
           const countEl = document.getElementById("playerCount");
           if (countEl) countEl.textContent = String(arr.length);
-          const lobbySig = arr.map(p => `${p.id}:${p.name}`).join("|");
+          const lobbySig = arr.map(function(p) { return p.id + ":" + p.name; }).join("|");
           if (lobbySig !== lastLobbySig) {
             lastLobbySig = lobbySig;
             const grid = document.getElementById("playersGrid");
             if (grid) {
               grid.innerHTML = arr.length
-                ? arr.map(function(p) { return `<div class="player-chip" onclick="openAuditModal('${esc(p.id)}')" title="Click to view answer history">${esc(p.name)}</div>`; }).join("")
-                : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>`;
+                ? arr.map(function(p) {
+                    return '<div class="player-chip" onclick="openAuditModal(\'' + esc(p.id) + '\')" title="Click to view answer history">' + esc(p.name) + '</div>';
+                  }).join("")
+                : '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>';
             }
           }
           renderBoard(false);
@@ -1063,6 +1040,13 @@
     }
 
     window.addEventListener("resize", resizeCanvas);
+
+    const auditModalEl = document.getElementById("auditModal");
+    if (auditModalEl) {
+      auditModalEl.addEventListener("click", function(e) {
+        if (e.target === auditModalEl) closeAuditModal();
+      });
+    }
 
     const topicInputEl = document.getElementById("topicInputFull");
     if (topicInputEl) {
