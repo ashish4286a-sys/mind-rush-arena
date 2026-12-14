@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2322d3ee'/><text x='16' y='21' font-size='14' font-weight='900' text-anchor='middle' fill='%23040711'>MR</text></svg>" />
   <title>MindRush Arena — Live Quiz Host</title>
   <style>
     * { box-sizing: border-box; }
@@ -192,12 +191,8 @@
       text-align: center;
       color: #e0f2fe;
       cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
     }
-    .player-chip:hover {
-      transform: translateY(-2px);
-      border-color: #34d399;
-    }
+    .player-chip:hover { border-color: #34d399; }
 
     .game-grid {
       display: grid;
@@ -245,12 +240,8 @@
       border: 1px solid #23335c;
       margin-bottom: 8px;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
     }
-    .leader-row:hover {
-      border-color: #38bdf8;
-      background: #0d1633;
-    }
+    .leader-row:hover { border-color: #38bdf8; }
     .leader-top1 {
       border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.12);
@@ -282,7 +273,6 @@
       border: 1px solid rgba(56, 189, 248, 0.55);
       border-radius: 18px;
       padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
     }
     .audit-item {
       border: 1px solid #23335c;
@@ -396,7 +386,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #23335c;padding-bottom:12px;">
           <div>
             <h2 style="margin:0;font-size:20px;color:#67e8f9;">Joined Players</h2>
-            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join (50+ supported) • Click any player to inspect answers</p>
+            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join • Click any player to inspect answers</p>
           </div>
           <div style="text-align:right;">
             <div id="playerCount" style="font-size:32px;font-weight:900;color:#34d399;">0</div>
@@ -404,11 +394,7 @@
           </div>
         </div>
 
-        <div id="playersGrid" class="players-list">
-          <div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">
-            Waiting for players to scan QR or enter Room PIN...
-          </div>
-        </div>
+        <div id="playersGrid" class="players-list"></div>
       </div>
     </section>
 
@@ -463,7 +449,6 @@
     </section>
   </div>
 
-  <!-- PLAYER ANSWER AUDIT MODAL -->
   <div id="auditModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #23335c;padding-bottom:12px;margin-bottom:14px;">
@@ -525,12 +510,6 @@
     let pollBusy = false;
     let lastBoardSig = "";
     let lastLobbySig = "";
-
-    function esc(s) {
-      return String(s || "").replace(/[&<>"']/g, function(c) {
-        return ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" })[c];
-      });
-    }
 
     function updateTopicUI() {
       const topTitle = document.getElementById("topTitle");
@@ -600,8 +579,8 @@
             ctx.beginPath();
             ctx.arc(cx, cy, rad, 0, Math.PI * 2);
             ctx.strokeStyle = i % 2 === 0
-              ? "rgba(34, 211, 238, " + alpha + ")"
-              : "rgba(192, 132, 252, " + alpha + ")";
+              ? "rgba(34, 211, 238," + alpha + ")"
+              : "rgba(192, 132, 252," + alpha + ")";
             ctx.lineWidth = 2.6;
             ctx.stroke();
           }
@@ -668,28 +647,78 @@
     function renderSetup() {
       const box = document.getElementById("questionsContainer");
       if (!box) return;
-      box.innerHTML = "";
+      box.textContent = "";
+
       questions.forEach(function(item, idx) {
-        const div = document.createElement("div");
-        div.className = "q-card";
-        const optsHtml = item.options.map(function(opt, oi) {
-          const checkedAttr = item.correct === oi ? "checked" : "";
-          return '<div class="opt-row"><input type="radio" name="cor_' + idx + '" ' + checkedAttr + ' onchange="setCorrect(' + idx + ',' + oi + ')" /><input type="text" value="' + esc(opt) + '" onchange="setOpt(' + idx + ',' + oi + ',this.value)" /></div>';
-        }).join("");
-        div.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong style="font-size:12px;color:#22d3ee;">Q' + (idx + 1) + '</strong><button type="button" class="btn" style="padding:4px 9px;font-size:11px;color:#fda4af;" onclick="delQ(' + idx + ')">Remove</button></div><input type="text" value="' + esc(item.q) + '" onchange="setQText(' + idx + ',this.value)" placeholder="Question text..." /><div class="opt-grid">' + optsHtml + '</div>';
-        box.appendChild(div);
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const topRow = document.createElement("div");
+        topRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;";
+
+        const qNum = document.createElement("strong");
+        qNum.style.cssText = "font-size:12px;color:#22d3ee;";
+        qNum.textContent = "Q" + (idx + 1);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn";
+        delBtn.style.cssText = "padding:4px 9px;font-size:11px;color:#fda4af;";
+        delBtn.textContent = "Remove";
+        delBtn.addEventListener("click", function() {
+          if (questions.length <= 1) return alert("At least 1 question required.");
+          questions.splice(idx, 1);
+          saveQs();
+          renderSetup();
+        });
+
+        topRow.appendChild(qNum);
+        topRow.appendChild(delBtn);
+
+        const qInput = document.createElement("input");
+        qInput.type = "text";
+        qInput.value = item.q || "";
+        qInput.placeholder = "Question text...";
+        qInput.addEventListener("change", function() {
+          questions[idx].q = qInput.value;
+          saveQs();
+        });
+
+        const optGrid = document.createElement("div");
+        optGrid.className = "opt-grid";
+
+        item.options.forEach(function(opt, oi) {
+          const row = document.createElement("div");
+          row.className = "opt-row";
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "cor_" + idx;
+          radio.checked = item.correct === oi;
+          radio.addEventListener("change", function() {
+            questions[idx].correct = oi;
+            saveQs();
+          });
+
+          const optInput = document.createElement("input");
+          optInput.type = "text";
+          optInput.value = opt || "";
+          optInput.addEventListener("change", function() {
+            questions[idx].options[oi] = optInput.value;
+            saveQs();
+          });
+
+          row.appendChild(radio);
+          row.appendChild(optInput);
+          optGrid.appendChild(row);
+        });
+
+        card.appendChild(topRow);
+        card.appendChild(qInput);
+        card.appendChild(optGrid);
+        box.appendChild(card);
       });
     }
-
-    window.setQText = function(idx, val) { questions[idx].q = val; saveQs(); };
-    window.setOpt = function(idx, oi, val) { questions[idx].options[oi] = val; saveQs(); };
-    window.setCorrect = function(idx, oi) { questions[idx].correct = oi; saveQs(); };
-    window.delQ = function(idx) {
-      if (questions.length <= 1) return alert("At least 1 question required.");
-      questions.splice(idx, 1);
-      saveQs();
-      renderSetup();
-    };
 
     function getPlayerUrl() {
       const base = window.location.href.split("?")[0];
@@ -713,9 +742,35 @@
       if (qrImg) {
         qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(joinLink);
       }
+      renderLobbyPlayers();
       showHostSection("viewLobby");
       pushState();
       startPolling();
+    }
+
+    function renderLobbyPlayers() {
+      const grid = document.getElementById("playersGrid");
+      const countEl = document.getElementById("playerCount");
+      const arr = Object.values(players);
+      if (countEl) countEl.textContent = String(arr.length);
+      if (!grid) return;
+      grid.textContent = "";
+
+      if (!arr.length) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;";
+        empty.textContent = "Waiting for players to scan QR or enter Room PIN...";
+        grid.appendChild(empty);
+        return;
+      }
+
+      arr.forEach(function(p) {
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+        chip.textContent = p.name || p.id;
+        chip.addEventListener("click", function() { openAuditModal(p.id); });
+        grid.appendChild(chip);
+      });
     }
 
     function startQuiz() {
@@ -794,12 +849,40 @@
 
       document.getElementById("ansCountLabel").textContent = "Answers: " + answered + " / " + total;
       const letters = ["A", "B", "C", "D"];
-      document.getElementById("barsWrap").innerHTML = qObj.options.map(function(opt, i) {
+      const barsWrap = document.getElementById("barsWrap");
+      barsWrap.textContent = "";
+
+      qObj.options.forEach(function(opt, i) {
         const pct = answered > 0 ? Math.round((counts[i] / answered) * 100) : 0;
         const isCor = phase === "reveal" && i === qObj.correct;
-        const corTag = isCor ? " (Correct)" : "";
-        return '<div class="bar-box ' + (isCor ? "bar-correct" : "") + '"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>' + letters[i] + ". " + esc(opt) + corTag + '</span><span>' + counts[i] + " (" + pct + '%)</span></div><div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div></div>';
-      }).join("");
+
+        const box = document.createElement("div");
+        box.className = "bar-box" + (isCor ? " bar-correct" : "");
+
+        const top = document.createElement("div");
+        top.style.cssText = "display:flex;justify-content:space-between;font-size:14px;font-weight:700;";
+
+        const left = document.createElement("span");
+        left.textContent = letters[i] + ". " + opt + (isCor ? " (Correct)" : "");
+
+        const right = document.createElement("span");
+        right.textContent = counts[i] + " (" + pct + "%)";
+
+        top.appendChild(left);
+        top.appendChild(right);
+
+        const track = document.createElement("div");
+        track.className = "bar-track";
+
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = pct + "%";
+
+        track.appendChild(fill);
+        box.appendChild(top);
+        box.appendChild(track);
+        barsWrap.appendChild(box);
+      });
 
       renderBoard(false);
     }
@@ -825,6 +908,39 @@
         .sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
     }
 
+    function buildLeaderRow(p, rankIdx, isFinal) {
+      const row = document.createElement("div");
+      row.className = "leader-row" + (rankIdx === 0 ? " leader-top1" : "");
+      row.addEventListener("click", function() { openAuditModal(p.id); });
+
+      const left = document.createElement("div");
+      const title = document.createElement("strong");
+      title.style.cssText = "font-size:" + (isFinal ? "15px" : "13px") + ";color:" + (rankIdx === 0 ? "#fbbf24" : "#f8fafc") + ";";
+      title.textContent = "#" + (rankIdx + 1) + " " + (p.name || p.id);
+
+      const hint = document.createElement("span");
+      hint.className = "audit-hint";
+      hint.textContent = isFinal ? "Check All Answers" : "View Answers";
+
+      left.appendChild(title);
+      left.appendChild(hint);
+
+      if (!isFinal) {
+        const sub = document.createElement("div");
+        sub.style.cssText = "font-size:11px;color:#94a3b8;";
+        sub.textContent = p.lastAnswerQ === qIndex ? "Answered" : "Waiting";
+        left.appendChild(sub);
+      }
+
+      const pts = document.createElement("strong");
+      pts.style.cssText = "font-size:" + (isFinal ? "15px" : "14px") + ";color:#34d399;";
+      pts.textContent = (p.score || 0) + " pts";
+
+      row.appendChild(left);
+      row.appendChild(pts);
+      return row;
+    }
+
     function renderBoard(force) {
       const list = rankedList();
       const wrap = document.getElementById("boardWrap");
@@ -832,7 +948,11 @@
       if (!list.length) {
         if (lastBoardSig !== "empty" || force) {
           lastBoardSig = "empty";
-          wrap.innerHTML = '<div style="font-size:12px;color:#94a3b8;text-align:center;padding:16px;">No players yet</div>';
+          wrap.textContent = "";
+          const empty = document.createElement("div");
+          empty.style.cssText = "font-size:12px;color:#94a3b8;text-align:center;padding:16px;";
+          empty.textContent = "No players yet";
+          wrap.appendChild(empty);
         }
         return;
       }
@@ -842,20 +962,19 @@
       if (!force && sig === lastBoardSig) return;
       lastBoardSig = sig;
 
-      wrap.innerHTML = list.map(function(p, i) {
-        const topCls = i === 0 ? "leader-top1" : "";
-        const nameCol = i === 0 ? "#fbbf24" : "#f8fafc";
-        const ansState = p.lastAnswerQ === qIndex ? "Answered" : "Waiting";
-        return '<div class="leader-row ' + topCls + '" data-audit-id="' + esc(p.id) + '" title="Click to inspect all answers"><div><strong style="font-size:13px;color:' + nameCol + ';">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">View Answers</span><div style="font-size:11px;color:#94a3b8;">' + ansState + '</div></div><strong style="font-size:14px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
-      }).join("");
+      wrap.textContent = "";
+      list.forEach(function(p, i) {
+        wrap.appendChild(buildLeaderRow(p, i, false));
+      });
     }
 
     function renderFinal() {
       const list = rankedList();
-      document.getElementById("finalWrap").innerHTML = list.map(function(p, i) {
-        const topCls = i === 0 ? "leader-top1" : "";
-        return '<div class="leader-row ' + topCls + '" data-audit-id="' + esc(p.id) + '" title="Click to inspect all answers"><div><strong style="font-size:15px;">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">Check All Answers</span></div><strong style="font-size:15px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
-      }).join("");
+      const wrap = document.getElementById("finalWrap");
+      wrap.textContent = "";
+      list.forEach(function(p, i) {
+        wrap.appendChild(buildLeaderRow(p, i, true));
+      });
     }
 
     function openAuditModal(pid) {
@@ -864,21 +983,52 @@
       const history = p.history || {};
       const letters = ["A", "B", "C", "D"];
 
-      document.getElementById("auditPlayerTitle").textContent = p.name;
-      document.getElementById("auditPlayerMeta").textContent = "Total Score: " + (p.score || 0) + " pts • Questions Attempted: " + Object.keys(history).length + " / " + questions.length;
+      document.getElementById("auditPlayerTitle").textContent = p.name || pid;
+      document.getElementById("auditPlayerMeta").textContent =
+        "Total Score: " + (p.score || 0) + " pts • Questions Attempted: " + Object.keys(history).length + " / " + questions.length;
 
-      const html = questions.map(function(qObj, idx) {
+      const body = document.getElementById("auditListBody");
+      body.textContent = "";
+
+      questions.forEach(function(qObj, idx) {
         const rec = history[idx];
         const rightText = letters[qObj.correct] + ". " + qObj.options[qObj.correct];
-        if (!rec || typeof rec.choice !== "number") {
-          return '<div class="audit-item skip"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><strong style="color:#93c5fd;">Q' + (idx + 1) + ". " + esc(qObj.q) + '</strong><span style="color:#94a3b8;font-weight:800;">NOT ANSWERED (0 pts)</span></div><div style="font-size:12px;color:#34d399;">Correct Answer: <strong>' + esc(rightText) + '</strong></div></div>';
-        }
-        const chosenText = (letters[rec.choice] || "?") + ". " + (qObj.options[rec.choice] || "Unknown");
-        const isOk = !!rec.correct;
-        return '<div class="audit-item ' + (isOk ? "ok" : "bad") + '"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px;"><strong style="color:#f8fafc;">Q' + (idx + 1) + ". " + esc(qObj.q) + '</strong><span style="color:' + (isOk ? "#34d399" : "#fb7185") + ';font-weight:900;white-space:nowrap;">' + (isOk ? "RIGHT (+" + (rec.earned || 0) + " pts)" : "WRONG (0 pts)") + '</span></div><div style="font-size:12px;color:#cbd5e1;">Selected: <strong style="color:' + (isOk ? "#34d399" : "#fda4af") + ';">' + esc(chosenText) + '</strong>' + (!isOk ? '  |  Correct: <strong style="color:#34d399;">' + esc(rightText) + '</strong>' : "") + '</div></div>';
-      }).join("");
+        const item = document.createElement("div");
 
-      document.getElementById("auditListBody").innerHTML = html;
+        const top = document.createElement("div");
+        top.style.cssText = "display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px;";
+
+        const qTitle = document.createElement("strong");
+        qTitle.style.color = "#f8fafc";
+        qTitle.textContent = "Q" + (idx + 1) + ". " + qObj.q;
+
+        const badge = document.createElement("span");
+        badge.style.cssText = "font-weight:900;white-space:nowrap;";
+
+        const detail = document.createElement("div");
+        detail.style.cssText = "font-size:12px;color:#cbd5e1;";
+
+        if (!rec || typeof rec.choice !== "number") {
+          item.className = "audit-item skip";
+          badge.style.color = "#94a3b8";
+          badge.textContent = "NOT ANSWERED (0 pts)";
+          detail.textContent = "Correct Answer: " + rightText;
+        } else {
+          const isOk = !!rec.correct;
+          const chosenText = (letters[rec.choice] || "?") + ". " + (qObj.options[rec.choice] || "Unknown");
+          item.className = "audit-item " + (isOk ? "ok" : "bad");
+          badge.style.color = isOk ? "#34d399" : "#fb7185";
+          badge.textContent = isOk ? "RIGHT (+" + (rec.earned || 0) + " pts)" : "WRONG (0 pts)";
+          detail.textContent = "Selected: " + chosenText + (!isOk ? "  |  Correct: " + rightText : "");
+        }
+
+        top.appendChild(qTitle);
+        top.appendChild(badge);
+        item.appendChild(top);
+        item.appendChild(detail);
+        body.appendChild(item);
+      });
+
       document.getElementById("auditModal").classList.remove("hidden");
     }
 
@@ -886,14 +1036,6 @@
       const m = document.getElementById("auditModal");
       if (m) m.classList.add("hidden");
     }
-
-    document.addEventListener("click", function(e) {
-      const target = e.target && e.target.closest ? e.target.closest("[data-audit-id]") : null;
-      if (target) {
-        const pid = target.getAttribute("data-audit-id");
-        if (pid) openAuditModal(pid);
-      }
-    });
 
     function scoreAnswers() {
       const qObj = questions[qIndex];
@@ -1022,19 +1164,10 @@
           }
 
           const arr = Object.values(players);
-          const countEl = document.getElementById("playerCount");
-          if (countEl) countEl.textContent = String(arr.length);
           const lobbySig = arr.map(function(p) { return p.id + ":" + p.name; }).join("|");
           if (lobbySig !== lastLobbySig) {
             lastLobbySig = lobbySig;
-            const grid = document.getElementById("playersGrid");
-            if (grid) {
-              grid.innerHTML = arr.length
-                ? arr.map(function(p) {
-                    return '<div class="player-chip" data-audit-id="' + esc(p.id) + '" title="Click to view answer history">' + esc(p.name) + '</div>';
-                  }).join("")
-                : '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>';
-            }
+            renderLobbyPlayers();
           }
           renderBoard(false);
         } catch (e) {} finally {
