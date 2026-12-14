@@ -266,8 +266,8 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 720px;
-      max-height: 86vh;
+      max-width: 760px;
+      max-height: 88vh;
       overflow-y: auto;
       background: #0b1228;
       border: 1px solid rgba(56, 189, 248, 0.55);
@@ -284,6 +284,16 @@
     .audit-item.ok { border-left: 4px solid #10b981; }
     .audit-item.bad { border-left: 4px solid #fb7185; }
     .audit-item.skip { border-left: 4px solid #94a3b8; }
+    .audit-chip {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      margin: 0 6px 6px 0;
+    }
 
     .hidden { display: none !important; }
   </style>
@@ -305,7 +315,7 @@
         Saved Questions: <strong id="animQCount" style="color:#34d399;">10</strong>
       </div>
 
-      <button id="animNextBtn" type="button" class="btn btn-emerald side-btn">Next -></button>
+      <button id="animNextBtn" type="button" class="btn btn-emerald side-btn">Next &gt;</button>
       <button id="animEditBtn" type="button" class="btn btn-violet side-btn">Edit Questions</button>
       <button id="animLobbyBtn" type="button" class="btn btn-cyan side-btn">Open QR Lobby</button>
     </aside>
@@ -334,7 +344,7 @@
         <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
           <div>
             <h2 style="margin:0;font-size:20px;color:#67e8f9;">Quiz Questions Setup (<span id="setupQCount">10</span>)</h2>
-            <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">Auto-saved on every edit—page reload will keep your changes.</p>
+            <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1;">Auto-saved (browser + cloud) — kisi bhi device par website khologe to yahi questions aayenge.</p>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button id="addQBtn" type="button" class="btn btn-violet">+ Add Question</button>
@@ -352,8 +362,8 @@
         <p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;line-height:1.5;">
           Move to QR Lobby or go back to full-screen animation.
         </p>
-        <button id="setupNextBtn" type="button" class="btn btn-emerald side-btn">Next: QR Lobby -></button>
-        <button id="backAnimBtn" type="button" class="btn btn-cyan side-btn"><- Full-Screen Anim</button>
+        <button id="setupNextBtn" type="button" class="btn btn-emerald side-btn">Next: QR Lobby &gt;</button>
+        <button id="backAnimBtn" type="button" class="btn btn-cyan side-btn">&lt; Full-Screen Anim</button>
       </aside>
     </section>
 
@@ -377,7 +387,7 @@
 
         <button id="startQuizBtn" type="button" class="btn btn-emerald side-btn" style="margin-top:0;">Start Quiz</button>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;"><- Animation</button>
+          <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;">&lt; Animation</button>
           <button id="lobbyEditBtn" type="button" class="btn btn-violet" style="flex:1;">Edit Qs</button>
         </div>
       </div>
@@ -426,7 +436,7 @@
             <span id="ansCountLabel" style="font-size:13px;color:#93c5fd;font-weight:700;">Answers: 0 / 0</span>
             <div style="display:flex;gap:8px;">
               <button id="revealBtn" type="button" class="btn btn-amber">Show Results Now</button>
-              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question -></button>
+              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question &gt;</button>
             </div>
           </div>
         </div>
@@ -451,14 +461,18 @@
 
   <div id="auditModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #23335c;padding-bottom:12px;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #23335c;padding-bottom:12px;margin-bottom:12px;">
         <div>
           <div style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#38bdf8;text-transform:uppercase;">Player Answer Audit Log</div>
           <h3 id="auditPlayerTitle" style="margin:3px 0 0;font-size:21px;color:#f8fafc;">Player Name</h3>
           <div id="auditPlayerMeta" style="font-size:12px;color:#34d399;font-weight:700;margin-top:2px;">Total Score: 0 pts</div>
         </div>
-        <button id="closeAuditBtn" type="button" class="btn">Close</button>
+        <div style="display:flex;gap:8px;">
+          <button id="csvBtn" type="button" class="btn btn-cyan">Download CSV</button>
+          <button id="closeAuditBtn" type="button" class="btn">Close</button>
+        </div>
       </div>
+      <div id="auditSummary" style="margin-bottom:12px;font-size:13px;"></div>
       <div id="auditListBody"></div>
     </div>
   </div>
@@ -467,6 +481,7 @@
     const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
     const Q_KEY = "mindrush_saved_qs_v7";
     const TOPIC_KEY = "mindrush_topic_v7";
+    const Q_TS_KEY = "mindrush_qts_v7";
 
     const DEFAULT_QS = [
       { q: "Which planet in our solar system has the most moons?", options: ["Mars", "Saturn", "Venus", "Mercury"], correct: 1 },
@@ -481,22 +496,54 @@
       { q: "What is the hardest natural substance on Earth?", options: ["Gold", "Quartz", "Diamond", "Topaz"], correct: 2 }
     ];
 
+    function normalizeQs(arr) {
+      return (arr || []).filter(Boolean).map(function(it) {
+        let opts = Array.isArray(it.options) ? it.options.slice(0, 4) : Object.values(it.options || {}).slice(0, 4);
+        while (opts.length < 4) opts.push("Option " + "ABCD"[opts.length]);
+        return {
+          q: String(it.q || ""),
+          options: opts.map(function(o) { return String(o == null ? "" : o); }),
+          correct: Math.min(3, Math.max(0, Number(it.correct) || 0))
+        };
+      });
+    }
+
     function loadQs() {
       try {
         const s = localStorage.getItem(Q_KEY);
         if (s) {
           const arr = JSON.parse(s);
-          if (Array.isArray(arr) && arr.length) return arr;
+          if (Array.isArray(arr) && arr.length) return normalizeQs(arr);
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_QS));
     }
 
+    let lastQTs = Number(localStorage.getItem(Q_TS_KEY) || 0);
+
+    // questions are mirrored to Firebase so any device that opens the site gets the same ones
+    function syncQuestionsToFirebase() {
+      if (!lastQTs) return;   // never edited -> nothing to sync (protects cloud copy from being overwritten by defaults)
+      try {
+        fetch(DB_URL + "/questions.json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic: topicName, items: questions, updatedAt: lastQTs })
+        }).catch(function() {});
+      } catch (e) {}
+    }
+
     function saveQs() {
-      try { localStorage.setItem(Q_KEY, JSON.stringify(questions)); } catch (e) {}
+      lastQTs = Date.now();
+      try {
+        localStorage.setItem(Q_KEY, JSON.stringify(questions));
+        localStorage.setItem(Q_TS_KEY, String(lastQTs));
+      } catch (e) {}
+      syncQuestionsToFirebase();
     }
 
     let questions = loadQs();
+    let quizQs = questions;   // frozen copy used while a quiz is running
     let topicName = localStorage.getItem(TOPIC_KEY) || "MindRush Arena";
     let roomPin = String(Math.floor(100000 + Math.random() * 900000));
     let animId = null;
@@ -510,6 +557,15 @@
     let pollBusy = false;
     let lastBoardSig = "";
     let lastLobbySig = "";
+    let lastPushSig = "";
+    let auditPid = null;
+    let topicSyncT = 0;
+    const LET = ["A", "B", "C", "D"];
+
+    function quizRunning() { return phase === "prep" || phase === "question" || phase === "reveal"; }
+    function confirmLeave() {
+      return !quizRunning() || confirm("Quiz chal raha hai! Aage badhne par quiz ruk jayega aur players reset ho sakte hain. Continue?");
+    }
 
     function updateTopicUI() {
       const topTitle = document.getElementById("topTitle");
@@ -520,6 +576,35 @@
       if (topicInput) topicInput.value = topicName;
       if (animQCount) animQCount.textContent = String(questions.length);
       if (setupQCount) setupQCount.textContent = String(questions.length);
+    }
+
+    // on page open: pull the latest questions from the cloud (if newer than this browser's copy)
+    async function loadQuestionsFromCloud() {
+      try {
+        const r = await fetch(DB_URL + "/questions.json");
+        if (!r.ok) return;
+        const d = await r.json();
+        const localTs = Number(localStorage.getItem(Q_TS_KEY) || 0);
+        if (d && d.items) {
+          const items = normalizeQs(Array.isArray(d.items) ? d.items : Object.values(d.items));
+          const cloudTs = Number(d.updatedAt) || 0;
+          if (items.length && cloudTs > localTs && !quizRunning()) {
+            questions = items;
+            quizQs = questions;
+            if (d.topic) topicName = d.topic;
+            lastQTs = cloudTs;
+            try {
+              localStorage.setItem(Q_KEY, JSON.stringify(questions));
+              localStorage.setItem(Q_TS_KEY, String(cloudTs));
+              localStorage.setItem(TOPIC_KEY, topicName);
+            } catch (e) {}
+            updateTopicUI();
+            if (phase === "setup") renderSetup();
+            return;
+          }
+        }
+        if (localTs > 0) syncQuestionsToFirebase();
+      } catch (e) {}
     }
 
     function showHostSection(secId) {
@@ -623,6 +708,7 @@
     }
 
     function goAnim() {
+      if (!confirmLeave()) return;
       clearInterval(roundTimer);
       clearInterval(pollTimer);
       phase = "anim";
@@ -635,6 +721,7 @@
     }
 
     function goSetup() {
+      if (!confirmLeave()) return;
       stopFullAnimation();
       clearInterval(roundTimer);
       clearInterval(pollTimer);
@@ -670,6 +757,7 @@
           questions.splice(idx, 1);
           saveQs();
           renderSetup();
+          updateTopicUI();
         });
 
         topRow.appendChild(qNum);
@@ -728,11 +816,15 @@
     }
 
     function goLobby() {
+      if (!confirmLeave()) return;
       stopFullAnimation();
+      clearInterval(roundTimer);
       players = {};
       lastBoardSig = "";
       lastLobbySig = "";
+      lastPushSig = "";
       phase = "lobby";
+      quizQs = questions;
       const joinLink = getPlayerUrl() + "?room=" + roomPin;
       const pinDisplay = document.getElementById("pinDisplay");
       const linkInput = document.getElementById("playerLinkInput");
@@ -775,6 +867,15 @@
 
     function startQuiz() {
       if (!questions.length) return alert("Add at least 1 question.");
+      // freeze questions for this run: nothing edited later can change correct answers or the audit
+      quizQs = JSON.parse(JSON.stringify(questions));
+      Object.values(players).forEach(function(p) {
+        p.history = {};
+        p.score = 0;
+        p.lastAnswerQ = -1;
+        p.scored = false;
+        p.dirty = true;
+      });
       qIndex = 0;
       startPrep();
     }
@@ -787,7 +888,7 @@
       document.getElementById("prepBox").classList.remove("hidden");
       document.getElementById("questionBox").classList.add("hidden");
       document.getElementById("phaseLabel").textContent = "5s GET READY";
-      document.getElementById("qProgBadge").textContent = "Question " + (qIndex + 1) + " / " + questions.length;
+      document.getElementById("qProgBadge").textContent = "Question " + (qIndex + 1) + " / " + quizQs.length;
       renderBoard(true);
       updatePrep();
       pushState();
@@ -820,7 +921,7 @@
       document.getElementById("revealBtn").classList.remove("hidden");
       document.getElementById("nextQBtn").classList.add("hidden");
       document.getElementById("phaseLabel").textContent = "15s ANSWER";
-      document.getElementById("liveQText").textContent = questions[qIndex].q;
+      document.getElementById("liveQText").textContent = quizQs[qIndex].q;
 
       updateQuestionUI();
       pushState();
@@ -835,7 +936,7 @@
 
     function updateQuestionUI() {
       document.getElementById("timerText").textContent = Math.max(0, secLeft) + "s";
-      const qObj = questions[qIndex];
+      const qObj = quizQs[qIndex];
       const total = Object.keys(players).length;
       const counts = [0, 0, 0, 0];
       let answered = 0;
@@ -848,7 +949,6 @@
       });
 
       document.getElementById("ansCountLabel").textContent = "Answers: " + answered + " / " + total;
-      const letters = ["A", "B", "C", "D"];
       const barsWrap = document.getElementById("barsWrap");
       barsWrap.textContent = "";
 
@@ -863,7 +963,7 @@
         top.style.cssText = "display:flex;justify-content:space-between;font-size:14px;font-weight:700;";
 
         const left = document.createElement("span");
-        left.textContent = letters[i] + ". " + opt + (isCor ? " (Correct)" : "");
+        left.textContent = LET[i] + ". " + opt + (isCor ? " (Correct)" : "");
 
         const right = document.createElement("span");
         right.textContent = counts[i] + " (" + pct + "%)";
@@ -897,7 +997,7 @@
       document.getElementById("revealBtn").classList.add("hidden");
       const nextBtn = document.getElementById("nextQBtn");
       nextBtn.classList.remove("hidden");
-      nextBtn.textContent = qIndex + 1 < questions.length ? "Next Question ->" : "Final Standings ->";
+      nextBtn.textContent = qIndex + 1 < quizQs.length ? "Next Question ->" : "Final Standings ->";
       updateQuestionUI();
       pushState();
     }
@@ -977,22 +1077,31 @@
       });
     }
 
+    /* ================= ANSWER AUDIT ================= */
+    // how many questions are already finished (the current one counts only after results are shown)
+    function auditCount() {
+      if (phase === "finished") return quizQs.length;
+      if (phase === "reveal") return qIndex + 1;
+      if (phase === "question" || phase === "prep") return qIndex;
+      return 0;
+    }
+
     function openAuditModal(pid) {
       const p = players[pid];
       if (!p) return;
+      auditPid = pid;
       const history = p.history || {};
-      const letters = ["A", "B", "C", "D"];
-
-      document.getElementById("auditPlayerTitle").textContent = p.name || pid;
-      document.getElementById("auditPlayerMeta").textContent =
-        "Total Score: " + (p.score || 0) + " pts • Questions Attempted: " + Object.keys(history).length + " / " + questions.length;
+      const n = auditCount();
+      let right = 0, wrong = 0, skipped = 0, sum = 0, lates = 0;
 
       const body = document.getElementById("auditListBody");
       body.textContent = "";
 
-      questions.forEach(function(qObj, idx) {
+      for (let idx = 0; idx < n; idx++) {
+        const qObj = quizQs[idx];
+        if (!qObj) continue;
         const rec = history[idx];
-        const rightText = letters[qObj.correct] + ". " + qObj.options[qObj.correct];
+        const rightText = LET[qObj.correct] + ". " + qObj.options[qObj.correct];
         const item = document.createElement("div");
 
         const top = document.createElement("div");
@@ -1009,17 +1118,22 @@
         detail.style.cssText = "font-size:12px;color:#cbd5e1;";
 
         if (!rec || typeof rec.choice !== "number") {
+          skipped++;
           item.className = "audit-item skip";
           badge.style.color = "#94a3b8";
           badge.textContent = "NOT ANSWERED (0 pts)";
           detail.textContent = "Correct Answer: " + rightText;
         } else {
           const isOk = !!rec.correct;
-          const chosenText = (letters[rec.choice] || "?") + ". " + (qObj.options[rec.choice] || "Unknown");
+          const chosenText = (LET[rec.choice] || "?") + ". " + (qObj.options[rec.choice] || "Unknown");
+          const timeTxt = (typeof rec.time === "number") ? "  |  Time: " + rec.time + "s" + (rec.late ? "  (LATE)" : "") : "";
+          if (isOk) right++; else wrong++;
+          if (rec.late) lates++;
+          sum += rec.earned || 0;
           item.className = "audit-item " + (isOk ? "ok" : "bad");
           badge.style.color = isOk ? "#34d399" : "#fb7185";
           badge.textContent = isOk ? "RIGHT (+" + (rec.earned || 0) + " pts)" : "WRONG (0 pts)";
-          detail.textContent = "Selected: " + chosenText + (!isOk ? "  |  Correct: " + rightText : "");
+          detail.textContent = "Selected: " + chosenText + (!isOk ? "  |  Correct: " + rightText : "") + timeTxt;
         }
 
         top.appendChild(qTitle);
@@ -1027,7 +1141,40 @@
         item.appendChild(top);
         item.appendChild(detail);
         body.appendChild(item);
-      });
+      }
+
+      if (!n) {
+        const none = document.createElement("div");
+        none.style.cssText = "color:#94a3b8;font-size:13px;";
+        none.textContent = "Abhi koi question complete nahi hua.";
+        body.appendChild(none);
+      }
+
+      const score = p.score || 0;
+      document.getElementById("auditPlayerTitle").textContent = p.name || pid;
+      document.getElementById("auditPlayerMeta").textContent = "Total Score: " + score + " pts";
+
+      const sm = document.getElementById("auditSummary");
+      sm.textContent = "";
+      function chip(txt, col) {
+        const c = document.createElement("span");
+        c.className = "audit-chip";
+        c.style.color = col;
+        c.textContent = txt;
+        sm.appendChild(c);
+      }
+      chip("Right: " + right, "#34d399");
+      chip("Wrong: " + wrong, "#fb7185");
+      chip("Not answered: " + skipped, "#94a3b8");
+      if (lates) chip("Late answers: " + lates, "#fbbf24");
+      const integ = document.createElement("div");
+      integ.style.cssText = "margin-top:6px;padding:8px 12px;border-radius:10px;font-weight:700;" +
+        (sum === score ? "background:rgba(16,185,129,0.14);border:1px solid #34d399;color:#a7f3d0;"
+                       : "background:rgba(251,191,36,0.12);border:1px solid #fbbf24;color:#fde68a;");
+      integ.textContent = sum === score
+        ? "Verified: question-wise points (" + sum + ") = total score (" + score + ")"
+        : "Check: question-wise points = " + sum + ", total score = " + score;
+      sm.appendChild(integ);
 
       document.getElementById("auditModal").classList.remove("hidden");
     }
@@ -1035,21 +1182,53 @@
     function closeAuditModal() {
       const m = document.getElementById("auditModal");
       if (m) m.classList.add("hidden");
+      auditPid = null;
+    }
+
+    function downloadCSV() {
+      const n = auditCount();
+      const lines = [["Player", "Q#", "Question", "Selected Option", "Correct Answer", "Result", "Points", "Time (s)"]];
+      rankedList().forEach(function(p) {
+        const h = p.history || {};
+        for (let i = 0; i < n; i++) {
+          const q = quizQs[i];
+          if (!q) continue;
+          const rec = h[i];
+          const rightTxt = LET[q.correct] + ". " + q.options[q.correct];
+          if (!rec || typeof rec.choice !== "number") {
+            lines.push([p.name, i + 1, q.q, "Not answered", rightTxt, "Not answered", 0, ""]);
+          } else {
+            lines.push([p.name, i + 1, q.q, (LET[rec.choice] || "?") + ". " + (q.options[rec.choice] || ""), rightTxt,
+              rec.correct ? "Right" : "Wrong", rec.earned || 0, typeof rec.time === "number" ? rec.time : ""]);
+          }
+        }
+      });
+      const csv = lines.map(function(r) {
+        return r.map(function(v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(",");
+      }).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+      a.download = "mindrush_audit_" + roomPin + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
 
     function scoreAnswers() {
-      const qObj = questions[qIndex];
+      const qObj = quizQs[qIndex];
       if (!qObj) return;
       Object.values(players).forEach(function(p) {
         if (!p.history) p.history = {};
         if (p.lastAnswerQ === qIndex && !p.scored) {
           p.scored = true;
+          let raw = (p.lastAnswerAt - qStartMs) / 1000;
+          // phone clock looks wrong -> use the time the host received the answer instead
+          if (!(raw >= -1 && raw <= 30) && p.seenAt) raw = (p.seenAt - qStartMs) / 1000;
+          const elapsed = Math.min(15, Math.max(0, raw));
           const isRight = p.lastChoice === qObj.correct;
           let pts = 0;
           if (isRight) {
-            const elapsed = Math.min(15, Math.max(0, (p.lastAnswerAt - qStartMs) / 1000));
-            const bonus = Math.round(((15 - elapsed) / 15) * 500);
-            pts = 500 + bonus;
+            pts = 500 + Math.round(((15 - elapsed) / 15) * 500);
             p.score = (p.score || 0) + pts;
           }
           p.lastEarned = pts;
@@ -1058,7 +1237,9 @@
             choice: p.lastChoice,
             correct: isRight,
             earned: pts,
-            at: p.lastAnswerAt
+            at: p.lastAnswerAt,
+            time: Math.round(elapsed * 10) / 10,
+            late: raw > 17
           };
           p.dirty = true;
         }
@@ -1089,40 +1270,48 @@
     async function pushState() {
       const list = rankedList();
       const ranks = {};
-      const fullBoard = list.map(function(p, i) {
+      const limit = phase === "finished" ? 200 : 8;   // phones need only the top 8 during the quiz
+      const board = [];
+      list.forEach(function(p, i) {
         ranks[p.id] = i + 1;
-        return { id: p.id, rank: i + 1, name: p.name, score: p.score || 0 };
+        if (i < limit) board.push({ rank: i + 1, name: p.name, score: p.score || 0 });
       });
-      const qObj = questions[qIndex] || null;
-      const letters = ["A", "B", "C", "D"];
+      const live = phase === "prep" || phase === "question" || phase === "reveal" || phase === "finished";
+      const qObj = live ? (quizQs[qIndex] || null) : null;
       const showAns = phase === "reveal" || phase === "finished";
+
+      const body = {
+        pin: roomPin,
+        phase: phase,
+        qIndex: qIndex,
+        totalQuestions: quizQs.length,
+        countdown: Math.max(0, secLeft),
+        question: qObj ? {
+          q: qObj.q,
+          options: qObj.options,
+          correctIndex: showAns ? qObj.correct : null,
+          correctAnswer: showAns ? LET[qObj.correct] + ". " + qObj.options[qObj.correct] : null
+        } : null,
+        ranks: ranks,
+        leaderboard: board
+      };
+      const sig = JSON.stringify(body);
+      if (sig === lastPushSig) return;      // nothing changed -> no network call
+      lastPushSig = sig;
+      body.updatedAt = Date.now();
 
       try {
         await fetch(DB_URL + "/rooms/" + roomPin + "/state.json", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            pin: roomPin,
-            phase: phase,
-            qIndex: qIndex,
-            totalQuestions: questions.length,
-            countdown: Math.max(0, secLeft),
-            question: qObj ? {
-              q: qObj.q,
-              options: qObj.options,
-              correctIndex: showAns ? qObj.correct : null,
-              correctAnswer: showAns ? letters[qObj.correct] + ". " + qObj.options[qObj.correct] : null
-            } : null,
-            ranks: ranks,
-            leaderboard: fullBoard,
-            updatedAt: Date.now()
-          })
+          body: JSON.stringify(body)
         });
-      } catch (e) {}
+      } catch (e) { lastPushSig = ""; }
     }
 
     function startPolling() {
       clearInterval(pollTimer);
+      pollBusy = false;
       pollTimer = setInterval(async function() {
         if (pollBusy) return;
         pollBusy = true;
@@ -1139,19 +1328,13 @@
             cur.name = v.name || cur.name;
             if (!cur.history) cur.history = {};
 
-            if (typeof v.lastAnswerQ === "number" && v.lastAnswerQ >= 0 && v.lastAnswerQ <= qIndex) {
+            if (typeof v.lastAnswerQ === "number" && v.lastAnswerQ >= 0 && v.lastAnswerQ <= qIndex && quizRunning()) {
               if (cur.lastAnswerQ !== v.lastAnswerQ || cur.lastAnswerAt !== v.lastAnswerAt) {
                 cur.lastAnswerQ = v.lastAnswerQ;
                 cur.lastChoice = v.lastChoice;
                 cur.lastAnswerAt = v.lastAnswerAt;
+                cur.seenAt = Date.now();
                 cur.scored = false;
-                const qRef = questions[v.lastAnswerQ];
-                cur.history[v.lastAnswerQ] = {
-                  choice: v.lastChoice,
-                  correct: qRef ? v.lastChoice === qRef.correct : false,
-                  earned: 0,
-                  at: v.lastAnswerAt
-                };
               }
             }
             players[id] = cur;
@@ -1182,6 +1365,7 @@
     }
 
     window.addEventListener("resize", resizeCanvas);
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeAuditModal(); });
 
     const auditModalEl = document.getElementById("auditModal");
     if (auditModalEl) {
@@ -1196,6 +1380,8 @@
         topicName = e.target.value.trim() || "MindRush Arena";
         try { localStorage.setItem(TOPIC_KEY, topicName); } catch (err) {}
         updateTopicUI();
+        clearTimeout(topicSyncT);
+        topicSyncT = setTimeout(function() { saveQs(); }, 800);
       });
     }
 
@@ -1212,21 +1398,24 @@
     onClick("startQuizBtn", startQuiz);
     onClick("revealBtn", finishRound);
     onClick("closeAuditBtn", closeAuditModal);
+    onClick("csvBtn", downloadCSV);
 
     onClick("addQBtn", function() {
       questions.push({ q: "", options: ["Option A", "Option B", "Option C", "Option D"], correct: 0 });
       saveQs();
       renderSetup();
+      updateTopicUI();
     });
 
     onClick("resetQBtn", function() {
       questions = JSON.parse(JSON.stringify(DEFAULT_QS));
       saveQs();
       renderSetup();
+      updateTopicUI();
     });
 
     onClick("nextQBtn", function() {
-      if (qIndex + 1 < questions.length) {
+      if (qIndex + 1 < quizQs.length) {
         qIndex++;
         startPrep();
       } else {
@@ -1241,11 +1430,14 @@
       roomPin = String(Math.floor(100000 + Math.random() * 900000));
       players = {};
       qIndex = 0;
+      lastPushSig = "";
+      phase = "anim";
       goAnim();
     });
 
     updateTopicUI();
     startFullAnimation();
+    loadQuestionsFromCloud();
   </script>
 </body>
 </html>
