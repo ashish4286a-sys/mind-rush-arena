@@ -37,14 +37,16 @@
       position: fixed;
       top: 24px;
       right: 24px;
-      width: 270px;
+      width: 276px;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
       z-index: 30;
-      background: rgba(11, 18, 38, 0.88);
-      backdrop-filter: blur(8px);
+      background: rgba(11, 18, 38, 0.9);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(34, 211, 238, 0.45);
       border-radius: 16px;
       padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72);
     }
 
     .wrap { max-width: 1260px; margin: 0 auto; padding: 18px; }
@@ -120,13 +122,20 @@
 
     .split-grid {
       display: grid;
-      grid-template-columns: 1fr 300px;
+      grid-template-columns: minmax(0, 1fr) 300px;
       gap: 18px;
       align-items: start;
     }
     @media (max-width: 920px) {
       .split-grid { grid-template-columns: 1fr; }
-      .anim-side-dock { top: auto; bottom: 16px; left: 16px; right: 16px; width: auto; }
+      .anim-side-dock {
+        top: auto;
+        bottom: 16px;
+        left: 16px;
+        right: 16px;
+        width: auto;
+        max-height: 55vh;
+      }
     }
     .q-grid {
       display: grid;
@@ -166,9 +175,11 @@
     @media (max-width: 860px) { .lobby-grid { grid-template-columns: 1fr; } }
     .players-list {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
       gap: 10px;
       margin-top: 14px;
+      max-height: 460px;
+      overflow-y: auto;
     }
     .player-chip {
       background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(168, 85, 247, 0.14));
@@ -179,11 +190,17 @@
       font-weight: 800;
       text-align: center;
       color: #e0f2fe;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .player-chip:hover {
+      transform: translateY(-2px);
+      border-color: #34d399;
     }
 
     .game-grid {
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: 1fr 350px;
       gap: 18px;
     }
     @media (max-width: 880px) { .game-grid { grid-template-columns: 1fr; } }
@@ -211,6 +228,12 @@
       transition: width 0.3s ease;
     }
     .bar-correct .bar-fill { background: #10b981; }
+
+    #boardWrap {
+      max-height: 520px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
     .leader-row {
       display: flex;
       justify-content: space-between;
@@ -220,11 +243,57 @@
       background: #070c1c;
       border: 1px solid #23335c;
       margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .leader-row:hover {
+      border-color: #38bdf8;
+      background: #0d1633;
     }
     .leader-top1 {
       border-color: #fbbf24;
       background: rgba(251, 191, 36, 0.12);
     }
+    .audit-hint {
+      font-size: 11px;
+      color: #38bdf8;
+      text-decoration: underline;
+      margin-left: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #0b1228;
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+    .audit-item {
+      border: 1px solid #23335c;
+      background: #060b1c;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .audit-item.ok { border-left: 4px solid #10b981; }
+    .audit-item.bad { border-left: 4px solid #fb7185; }
+    .audit-item.skip { border-left: 4px solid #94a3b8; }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -245,7 +314,7 @@
         Saved Questions: <strong id="animQCount" style="color:#34d399;">10</strong>
       </div>
 
-      <button id="animNextBtn" type="button" class="btn btn-emerald side-btn">Next -&gt;</button>
+      <button id="animNextBtn" type="button" class="btn btn-emerald side-btn">Next -></button>
       <button id="animEditBtn" type="button" class="btn btn-violet side-btn">Edit Questions</button>
       <button id="animLobbyBtn" type="button" class="btn btn-cyan side-btn">Open QR Lobby</button>
     </aside>
@@ -257,7 +326,7 @@
         <div class="logo">MR</div>
         <div>
           <div id="topTitle" style="font-weight:900;font-size:18px;color:#67e8f9;">MindRush Arena</div>
-          <div style="font-size:12px;color:#93c5fd;">500 Base + Up to 500 Speed Bonus • Auto-Saved Questions</div>
+          <div style="font-size:12px;color:#93c5fd;">500 Base + Up to 500 Speed Bonus • Click any player for answer audit</div>
         </div>
       </div>
 
@@ -292,8 +361,8 @@
         <p style="margin:0 0 12px;font-size:13px;color:#cbd5e1;line-height:1.5;">
           Move to QR Lobby or go back to full-screen animation.
         </p>
-        <button id="setupNextBtn" type="button" class="btn btn-emerald side-btn">Next: QR Lobby -&gt;</button>
-        <button id="backAnimBtn" type="button" class="btn btn-cyan side-btn">&lt;- Full-Screen Anim</button>
+        <button id="setupNextBtn" type="button" class="btn btn-emerald side-btn">Next: QR Lobby -></button>
+        <button id="backAnimBtn" type="button" class="btn btn-cyan side-btn"><- Full-Screen Anim</button>
       </aside>
     </section>
 
@@ -317,7 +386,7 @@
 
         <button id="startQuizBtn" type="button" class="btn btn-emerald side-btn" style="margin-top:0;">Start Quiz</button>
         <div style="display:flex;gap:8px;margin-top:8px;">
-          <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;">&lt;- Animation</button>
+          <button id="lobbyAnimBtn" type="button" class="btn btn-cyan" style="flex:1;"><- Animation</button>
           <button id="lobbyEditBtn" type="button" class="btn btn-violet" style="flex:1;">Edit Qs</button>
         </div>
       </div>
@@ -326,7 +395,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #23335c;padding-bottom:12px;">
           <div>
             <h2 style="margin:0;font-size:20px;color:#67e8f9;">Joined Players</h2>
-            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join (best up to 50 players)</p>
+            <p style="margin:3px 0 0;font-size:12px;color:#cbd5e1;">Live updates as phones join • Click any player to inspect answers</p>
           </div>
           <div style="text-align:right;">
             <div id="playerCount" style="font-size:32px;font-weight:900;color:#34d399;">0</div>
@@ -370,7 +439,7 @@
             <span id="ansCountLabel" style="font-size:13px;color:#93c5fd;font-weight:700;">Answers: 0 / 0</span>
             <div style="display:flex;gap:8px;">
               <button id="revealBtn" type="button" class="btn btn-amber">Show Results Now</button>
-              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question -&gt;</button>
+              <button id="nextQBtn" type="button" class="btn btn-emerald hidden">Next Question -></button>
             </div>
           </div>
         </div>
@@ -379,23 +448,40 @@
       <aside class="card">
         <div style="border-bottom:1px solid #23335c;padding-bottom:10px;margin-bottom:12px;">
           <strong style="font-size:16px;color:#c084fc;">Live Scoreboard</strong>
-          <div style="font-size:12px;color:#cbd5e1;">Synced to all player phones</div>
+          <div style="font-size:12px;color:#cbd5e1;">Synced to all player phones • Click player to audit</div>
         </div>
         <div id="boardWrap"></div>
       </aside>
     </section>
 
     <section id="viewFinal" class="hidden card" style="text-align:center;padding:32px;">
-      <h2 style="margin:0 0 18px;font-size:28px;color:#34d399;">Quiz Completed — Final Scoreboard</h2>
-      <div id="finalWrap" style="max-width:560px;margin:0 auto 20px;text-align:left;"></div>
+      <h2 style="margin:0 0 6px;font-size:28px;color:#34d399;">Quiz Completed — Final Scoreboard</h2>
+      <p style="margin:0 0 18px;font-size:13px;color:#93c5fd;">Click any player's name below to verify every answer & points breakdown</p>
+      <div id="finalWrap" style="max-width:600px;margin:0 auto 20px;text-align:left;"></div>
       <button id="newMatchBtn" type="button" class="btn btn-cyan">Back to Full-Screen Animation</button>
     </section>
+  </div>
+
+  <!-- PLAYER ANSWER AUDIT MODAL -->
+  <div id="auditModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeAuditModal()">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #23335c;padding-bottom:12px;margin-bottom:14px;">
+        <div>
+          <div style="font-size:11px;font-weight:900;letter-spacing:1.2px;color:#38bdf8;text-transform:uppercase;">Player Answer Audit Log</div>
+          <h3 id="auditPlayerTitle" style="margin:3px 0 0;font-size:21px;color:#f8fafc;">Player Name</h3>
+          <div id="auditPlayerMeta" style="font-size:12px;color:#34d399;font-weight:700;margin-top:2px;">Total Score: 0 pts</div>
+        </div>
+        <button type="button" class="btn" onclick="closeAuditModal()">Close ✕</button>
+      </div>
+      <div id="auditListBody"></div>
+    </div>
   </div>
 
   <script>
     const DB_URL = "https://livepulse2-default-rtdb.firebaseio.com";
     const Q_KEY = "mindrush_saved_qs_v7";
     const TOPIC_KEY = "mindrush_topic_v7";
+    const SESSION_KEY = "mindrush_host_session_v1";
 
     const DEFAULT_QS = [
       { q: "Which planet in our solar system has the most moons?", options: ["Mars", "Saturn", "Venus", "Mercury"], correct: 1 },
@@ -425,6 +511,32 @@
       try { localStorage.setItem(Q_KEY, JSON.stringify(questions)); } catch (e) {}
     }
 
+    function persistSession() {
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          roomPin: roomPin,
+          qIndex: qIndex,
+          phase: phase,
+          players: players
+        }));
+      } catch (e) {}
+    }
+
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.roomPin && parsed.players && Object.keys(parsed.players).length > 0) {
+          roomPin = parsed.roomPin;
+          qIndex = typeof parsed.qIndex === "number" ? parsed.qIndex : 0;
+          players = parsed.players;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
     let questions = loadQs();
     let topicName = localStorage.getItem(TOPIC_KEY) || "MindRush Arena";
     let roomPin = String(Math.floor(100000 + Math.random() * 900000));
@@ -436,10 +548,13 @@
     let qStartMs = 0;
     let roundTimer = null;
     let pollTimer = null;
+    let pollBusy = false;
+    let lastBoardSig = "";
+    let lastLobbySig = "";
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, function(c) {
-        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+        return ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" })[c];
       });
     }
 
@@ -531,7 +646,7 @@
 
         animId = requestAnimationFrame(frame);
       }
-      frame();
+      animId = requestAnimationFrame(frame);
     }
 
     function stopFullAnimation() {
@@ -596,6 +711,8 @@
     function goLobby() {
       stopFullAnimation();
       players = {};
+      lastBoardSig = "";
+      lastLobbySig = "";
       phase = "lobby";
       const joinLink = `${getPlayerUrl()}?room=${roomPin}`;
       document.getElementById("pinDisplay").textContent = roomPin;
@@ -603,6 +720,7 @@
       document.getElementById("qrImg").src =
         `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(joinLink)}`;
       showHostSection("viewLobby");
+      persistSession();
       pushState();
       startPolling();
     }
@@ -622,8 +740,9 @@
       document.getElementById("questionBox").classList.add("hidden");
       document.getElementById("phaseLabel").textContent = "5s GET READY";
       document.getElementById("qProgBadge").textContent = `Question ${qIndex + 1} / ${questions.length}`;
-      renderBoard();
+      renderBoard(true);
       updatePrep();
+      persistSession();
       pushState();
 
       roundTimer = setInterval(function() {
@@ -657,6 +776,7 @@
       document.getElementById("liveQText").textContent = questions[qIndex].q;
 
       updateQuestionUI();
+      persistSession();
       pushState();
 
       roundTimer = setInterval(function() {
@@ -690,13 +810,16 @@
         return `<div class="bar-box ${isCor ? "bar-correct" : ""}"><div style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;"><span>${letters[i]}. ${esc(opt)}${corTag}</span><span>${counts[i]} (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
       }).join("");
 
-      renderBoard();
+      renderBoard(false);
     }
 
     function finishRound() {
       clearInterval(roundTimer);
       secLeft = 0;
       phase = "reveal";
+      scoreAnswers();
+      syncDirtyPlayers();
+      persistSession();
       document.getElementById("phaseLabel").textContent = "TIME UP — RESULTS";
       document.getElementById("revealBtn").classList.add("hidden");
       const nextBtn = document.getElementById("nextQBtn");
@@ -712,18 +835,31 @@
         .sort(function(a, b) { return (b.score || 0) - (a.score || 0); });
     }
 
-    function renderBoard() {
+    function renderBoard(force) {
       const list = rankedList();
       const wrap = document.getElementById("boardWrap");
       if (!list.length) {
-        wrap.innerHTML = `<div style="font-size:12px;color:#94a3b8;text-align:center;padding:16px;">No players yet</div>`;
+        if (lastBoardSig !== "empty" || force) {
+          lastBoardSig = "empty";
+          wrap.innerHTML = `<div style="font-size:12px;color:#94a3b8;text-align:center;padding:16px;">No players yet</div>`;
+        }
         return;
       }
+      const sig = qIndex + "|" + list.map(p => `${p.id}:${p.score||0}:${p.lastAnswerQ===qIndex?1:0}`).join(",");
+      if (!force && sig === lastBoardSig) return;
+      lastBoardSig = sig;
+
       wrap.innerHTML = list.map(function(p, i) {
         const topCls = i === 0 ? "leader-top1" : "";
         const nameCol = i === 0 ? "#fbbf24" : "#f8fafc";
-        const ansState = p.lastAnswerQ === qIndex ? "Answered" : "Waiting";
-        return `<div class="leader-row ${topCls}"><div><strong style="font-size:13px;color:${nameCol};">#${i + 1} ${esc(p.name)}</strong><div style="font-size:11px;color:#94a3b8;">${ansState}</div></div><strong style="font-size:14px;color:#34d399;">${p.score || 0} pts</strong></div>`;
+        const ansState = p.lastAnswerQ === qIndex ? "Answered ✔" : "Waiting";
+        return `<div class="leader-row ${topCls}" onclick="openAuditModal('${esc(p.id)}')" title="Click to inspect all answers by ${esc(p.name)}">
+          <div>
+            <strong style="font-size:13px;color:${nameCol};">#${i + 1} ${esc(p.name)}</strong><span class="audit-hint">View Answers</span>
+            <div style="font-size:11px;color:#94a3b8;">${ansState}</div>
+          </div>
+          <strong style="font-size:14px;color:#34d399;">${p.score || 0} pts</strong>
+        </div>`;
       }).join("");
     }
 
@@ -731,40 +867,120 @@
       const list = rankedList();
       document.getElementById("finalWrap").innerHTML = list.map(function(p, i) {
         const topCls = i === 0 ? "leader-top1" : "";
-        return `<div class="leader-row ${topCls}"><strong style="font-size:15px;">#${i + 1} ${esc(p.name)}</strong><strong style="font-size:15px;color:#34d399;">${p.score || 0} pts</strong></div>`;
+        return `<div class="leader-row ${topCls}" onclick="openAuditModal('${esc(p.id)}')" title="Click to inspect all answers">
+          <div>
+            <strong style="font-size:15px;">#${i + 1} ${esc(p.name)}</strong>
+            <span class="audit-hint">Check All Answers</span>
+          </div>
+          <strong style="font-size:15px;color:#34d399;">${p.score || 0} pts</strong>
+        </div>`;
       }).join("");
     }
+
+    window.openAuditModal = function(pid) {
+      const p = players[pid];
+      if (!p) return;
+      const history = p.history || {};
+      const letters = ["A", "B", "C", "D"];
+
+      document.getElementById("auditPlayerTitle").textContent = p.name;
+      document.getElementById("auditPlayerMeta").textContent = `Total Score: ${p.score || 0} pts • Questions Attempted: ${Object.keys(history).length} / ${questions.length}`;
+
+      const html = questions.map(function(qObj, idx) {
+        const rec = history[idx];
+        const rightText = `${letters[qObj.correct]}. ${qObj.options[qObj.correct]}`;
+        if (!rec || typeof rec.choice !== "number") {
+          return `<div class="audit-item skip">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+              <strong style="color:#93c5fd;">Q${idx + 1}. ${esc(qObj.q)}</strong>
+              <span style="color:#94a3b8;font-weight:800;">NOT ANSWERED (0 pts)</span>
+            </div>
+            <div style="font-size:12px;color:#34d399;">Correct Answer: <strong>${esc(rightText)}</strong></div>
+          </div>`;
+        }
+        const chosenText = `${letters[rec.choice] || "?"}. ${qObj.options[rec.choice] || "Unknown"}`;
+        const isOk = !!rec.correct;
+        return `<div class="audit-item ${isOk ? "ok" : "bad"}">
+          <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:5px;">
+            <strong style="color:#f8fafc;">Q${idx + 1}. ${esc(qObj.q)}</strong>
+            <span style="color:${isOk ? "#34d399" : "#fb7185"};font-weight:900;white-space:nowrap;">
+              ${isOk ? `RIGHT (+${rec.earned || 0} pts)` : "WRONG (0 pts)"}
+            </span>
+          </div>
+          <div style="font-size:12px;color:#cbd5e1;">
+            Selected: <strong style="color:${isOk ? "#34d399" : "#fda4af"};">${esc(chosenText)}</strong>
+            ${!isOk ? `  |  Correct: <strong style="color:#34d399;">${esc(rightText)}</strong>` : ""}
+          </div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("auditListBody").innerHTML = html;
+      document.getElementById("auditModal").classList.remove("hidden");
+    };
+
+    window.closeAuditModal = function() {
+      document.getElementById("auditModal").classList.add("hidden");
+    };
 
     function scoreAnswers() {
       const qObj = questions[qIndex];
       if (!qObj) return;
       Object.values(players).forEach(function(p) {
+        if (!p.history) p.history = {};
         if (p.lastAnswerQ === qIndex && !p.scored) {
           p.scored = true;
-          if (p.lastChoice === qObj.correct) {
+          const isRight = p.lastChoice === qObj.correct;
+          let pts = 0;
+          if (isRight) {
             const elapsed = Math.min(15, Math.max(0, (p.lastAnswerAt - qStartMs) / 1000));
             const bonus = Math.round(((15 - elapsed) / 15) * 500);
-            const pts = 500 + bonus;
+            pts = 500 + bonus;
             p.score = (p.score || 0) + pts;
-            p.lastEarned = pts;
-            p.lastCorrect = true;
-          } else {
-            p.lastEarned = 0;
-            p.lastCorrect = false;
           }
+          p.lastEarned = pts;
+          p.lastCorrect = isRight;
+          p.history[qIndex] = {
+            choice: p.lastChoice,
+            correct: isRight,
+            earned: pts,
+            at: p.lastAnswerAt
+          };
+          p.dirty = true;
         }
       });
+    }
+
+    async function syncDirtyPlayers() {
+      const dirtyPlayers = Object.values(players).filter(p => p.dirty);
+      if (!dirtyPlayers.length) return;
+      const patchBody = {};
+      dirtyPlayers.forEach(function(p) {
+        p.dirty = false;
+        patchBody[`${p.id}/score`] = p.score || 0;
+        patchBody[`${p.id}/lastEarned`] = p.lastEarned || 0;
+        patchBody[`${p.id}/lastCorrect`] = !!p.lastCorrect;
+      });
+      try {
+        await fetch(`${DB_URL}/rooms/${roomPin}/players.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patchBody)
+        });
+      } catch (e) {
+        dirtyPlayers.forEach(p => { p.dirty = true; });
+      }
     }
 
     async function pushState() {
       const list = rankedList();
       const ranks = {};
-      const topBoard = list.slice(0, 8).map(function(p, i) {
-        return { rank: i + 1, name: p.name, score: p.score || 0 };
+      const fullBoard = list.map(function(p, i) {
+        ranks[p.id] = i + 1;
+        return { id: p.id, rank: i + 1, name: p.name, score: p.score || 0 };
       });
-      list.forEach(function(p, i) { ranks[p.id] = i + 1; });
       const qObj = questions[qIndex] || null;
       const letters = ["A", "B", "C", "D"];
+      const showAns = phase === "reveal" || phase === "finished";
 
       try {
         await fetch(`${DB_URL}/rooms/${roomPin}/state.json`, {
@@ -779,11 +995,11 @@
             question: qObj ? {
               q: qObj.q,
               options: qObj.options,
-              correctIndex: phase === "reveal" ? qObj.correct : null,
-              correctAnswer: phase === "reveal" ? `${letters[qObj.correct]}. ${qObj.options[qObj.correct]}` : null
+              correctIndex: showAns ? qObj.correct : null,
+              correctAnswer: showAns ? `${letters[qObj.correct]}. ${qObj.options[qObj.correct]}` : null
             } : null,
             ranks: ranks,
-            leaderboard: topBoard,
+            leaderboard: fullBoard,
             updatedAt: Date.now()
           })
         });
@@ -793,6 +1009,8 @@
     function startPolling() {
       clearInterval(pollTimer);
       pollTimer = setInterval(async function() {
+        if (pollBusy) return;
+        pollBusy = true;
         try {
           const res = await fetch(`${DB_URL}/rooms/${roomPin}/players.json`);
           if (!res.ok) return;
@@ -801,15 +1019,24 @@
 
           Object.entries(inc).forEach(function(entry) {
             const id = entry[0];
-            const v = entry[1];
-            const cur = players[id] || { id: id, name: v.name, score: 0, lastAnswerQ: -1 };
+            const v = entry[1] || {};
+            const cur = players[id] || { id: id, name: v.name || id, score: 0, lastAnswerQ: -1, history: {} };
             cur.name = v.name || cur.name;
-            if (typeof v.lastAnswerQ === "number" && v.lastAnswerQ >= 0) {
+            if (!cur.history) cur.history = {};
+
+            if (typeof v.lastAnswerQ === "number" && v.lastAnswerQ >= 0 && v.lastAnswerQ <= qIndex) {
               if (cur.lastAnswerQ !== v.lastAnswerQ || cur.lastAnswerAt !== v.lastAnswerAt) {
                 cur.lastAnswerQ = v.lastAnswerQ;
                 cur.lastChoice = v.lastChoice;
                 cur.lastAnswerAt = v.lastAnswerAt;
                 cur.scored = false;
+                const qRef = questions[v.lastAnswerQ];
+                cur.history[v.lastAnswerQ] = {
+                  choice: v.lastChoice,
+                  correct: qRef ? v.lastChoice === qRef.correct : false,
+                  earned: 0,
+                  at: v.lastAnswerAt
+                };
               }
             }
             players[id] = cur;
@@ -817,29 +1044,27 @@
 
           if (phase === "question" || phase === "reveal") {
             scoreAnswers();
-            for (const p of Object.values(players)) {
-              await fetch(`${DB_URL}/rooms/${roomPin}/players/${p.id}.json`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  score: p.score || 0,
-                  lastEarned: p.lastEarned || 0,
-                  lastCorrect: !!p.lastCorrect
-                })
-              });
-            }
+            await syncDirtyPlayers();
             if (phase === "reveal") pushState();
           }
 
+          persistSession();
+
           const arr = Object.values(players);
           document.getElementById("playerCount").textContent = String(arr.length);
-          const grid = document.getElementById("playersGrid");
-          grid.innerHTML = arr.length
-            ? arr.map(function(p) { return `<div class="player-chip">${esc(p.name)}</div>`; }).join("")
-            : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>`;
-          renderBoard();
-        } catch (e) {}
-      }, 800);
+          const lobbySig = arr.map(p => `${p.id}:${p.name}`).join("|");
+          if (lobbySig !== lastLobbySig) {
+            lastLobbySig = lobbySig;
+            const grid = document.getElementById("playersGrid");
+            grid.innerHTML = arr.length
+              ? arr.map(function(p) { return `<div class="player-chip" onclick="openAuditModal('${esc(p.id)}')" title="Click to view answer history">${esc(p.name)}</div>`; }).join("")
+              : `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>`;
+          }
+          renderBoard(false);
+        } catch (e) {} finally {
+          pollBusy = false;
+        }
+      }, 900);
     }
 
     window.addEventListener("resize", resizeCanvas);
@@ -881,6 +1106,7 @@
         startPrep();
       } else {
         phase = "finished";
+        persistSession();
         showHostSection("viewFinal");
         renderFinal();
         pushState();
@@ -888,6 +1114,7 @@
     });
 
     document.getElementById("newMatchBtn").addEventListener("click", function() {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
       roomPin = String(Math.floor(100000 + Math.random() * 900000));
       players = {};
       qIndex = 0;
@@ -895,7 +1122,11 @@
     });
 
     updateTopicUI();
-    startFullAnimation();
+    if (loadSession()) {
+      goLobby();
+    } else {
+      startFullAnimation();
+    }
   </script>
 </body>
 </html>
