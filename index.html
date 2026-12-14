@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2322d3ee'/><text x='16' y='21' font-size='14' font-weight='900' text-anchor='middle' fill='%23040711'>MR</text></svg>" />
   <title>MindRush Arena — Live Quiz Host</title>
   <style>
     * { box-sizing: border-box; }
@@ -845,7 +846,7 @@
         const topCls = i === 0 ? "leader-top1" : "";
         const nameCol = i === 0 ? "#fbbf24" : "#f8fafc";
         const ansState = p.lastAnswerQ === qIndex ? "Answered" : "Waiting";
-        return '<div class="leader-row ' + topCls + '" onclick="openAuditModal(\'' + esc(p.id) + '\')" title="Click to inspect all answers by ' + esc(p.name) + '"><div><strong style="font-size:13px;color:' + nameCol + ';">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">View Answers</span><div style="font-size:11px;color:#94a3b8;">' + ansState + '</div></div><strong style="font-size:14px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
+        return '<div class="leader-row ' + topCls + '" data-audit-id="' + esc(p.id) + '" title="Click to inspect all answers"><div><strong style="font-size:13px;color:' + nameCol + ';">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">View Answers</span><div style="font-size:11px;color:#94a3b8;">' + ansState + '</div></div><strong style="font-size:14px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
       }).join("");
     }
 
@@ -853,11 +854,11 @@
       const list = rankedList();
       document.getElementById("finalWrap").innerHTML = list.map(function(p, i) {
         const topCls = i === 0 ? "leader-top1" : "";
-        return '<div class="leader-row ' + topCls + '" onclick="openAuditModal(\'' + esc(p.id) + '\')" title="Click to inspect all answers"><div><strong style="font-size:15px;">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">Check All Answers</span></div><strong style="font-size:15px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
+        return '<div class="leader-row ' + topCls + '" data-audit-id="' + esc(p.id) + '" title="Click to inspect all answers"><div><strong style="font-size:15px;">#' + (i + 1) + " " + esc(p.name) + '</strong><span class="audit-hint">Check All Answers</span></div><strong style="font-size:15px;color:#34d399;">' + (p.score || 0) + ' pts</strong></div>';
       }).join("");
     }
 
-    window.openAuditModal = function(pid) {
+    function openAuditModal(pid) {
       const p = players[pid];
       if (!p) return;
       const history = p.history || {};
@@ -879,12 +880,20 @@
 
       document.getElementById("auditListBody").innerHTML = html;
       document.getElementById("auditModal").classList.remove("hidden");
-    };
+    }
 
-    window.closeAuditModal = function() {
+    function closeAuditModal() {
       const m = document.getElementById("auditModal");
       if (m) m.classList.add("hidden");
-    };
+    }
+
+    document.addEventListener("click", function(e) {
+      const target = e.target && e.target.closest ? e.target.closest("[data-audit-id]") : null;
+      if (target) {
+        const pid = target.getAttribute("data-audit-id");
+        if (pid) openAuditModal(pid);
+      }
+    });
 
     function scoreAnswers() {
       const qObj = questions[qIndex];
@@ -1022,7 +1031,7 @@
             if (grid) {
               grid.innerHTML = arr.length
                 ? arr.map(function(p) {
-                    return '<div class="player-chip" onclick="openAuditModal(\'' + esc(p.id) + '\')" title="Click to view answer history">' + esc(p.name) + '</div>';
+                    return '<div class="player-chip" data-audit-id="' + esc(p.id) + '" title="Click to view answer history">' + esc(p.name) + '</div>';
                   }).join("")
                 : '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:34px 10px;font-size:14px;">Waiting for players to scan QR or enter Room PIN...</div>';
             }
